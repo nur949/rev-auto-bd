@@ -17,8 +17,18 @@
         </div>
 
         <template v-else>
-            <section v-if="data.banners.length" class="rm-hero" aria-roledescription="carousel" aria-label="Offers" @mouseenter="paused = true" @mouseleave="paused = false">
+            <section class="rm-hero" aria-roledescription="carousel" aria-label="Featured" @mouseenter="paused = true" @mouseleave="paused = false">
                 <div class="rm-hero-track" :style="{ transform: `translateX(-${active * 100}%)` }">
+                    <template v-if="!data.banners.length">
+                        <div v-for="(slide, index) in defaultSlides" :key="slide.link" class="rm-hero-slide rm-hero-split" :aria-hidden="index !== active">
+                            <div class="rm-hero-copy">
+                                <h2>{{ slide.title }}</h2>
+                                <p>{{ slide.text }}</p>
+                                <RouterLink :to="slide.link" class="btn btn-primary" :tabindex="index === active ? undefined : -1">{{ slide.cta }}</RouterLink>
+                            </div>
+                            <img :src="slide.image" alt="" :loading="index ? 'lazy' : 'eager'" :fetchpriority="index ? 'auto' : 'high'">
+                        </div>
+                    </template>
                     <component
                         :is="banner.link ? 'a' : 'div'"
                         v-for="(banner, index) in data.banners"
@@ -35,16 +45,20 @@
                         </picture>
                     </component>
                 </div>
-                <div v-if="data.banners.length > 1" class="rm-hero-dots">
-                    <button
-                        v-for="(banner, index) in data.banners"
-                        :key="banner.id"
-                        :class="{ active: index === active }"
-                        :aria-label="`Show offer ${index + 1}`"
-                        :aria-current="index === active"
-                        @click="active = index"
-                    ></button>
-                </div>
+                <template v-if="slideCount > 1">
+                    <button class="rm-hero-nav prev" aria-label="Previous slide" @click="go(active - 1)"><i class="ti ti-chevron-left"></i></button>
+                    <button class="rm-hero-nav next" aria-label="Next slide" @click="go(active + 1)"><i class="ti ti-chevron-right"></i></button>
+                    <div class="rm-hero-dots">
+                        <button
+                            v-for="index in slideCount"
+                            :key="index"
+                            :class="{ active: index - 1 === active }"
+                            :aria-label="`Show slide ${index}`"
+                            :aria-current="index - 1 === active"
+                            @click="go(index - 1)"
+                        ></button>
+                    </div>
+                </template>
             </section>
 
             <section class="rm-section">
@@ -53,15 +67,16 @@
                         <h1 class="rm-section-title">Shop by category</h1>
                         <p class="rm-section-note">{{ totalProducts }} products across {{ data.categories.length }} categories.</p>
                     </div>
-                    <RouterLink to="/shop" class="rm-link">All products</RouterLink>
+                    <div class="rm-section-tools">
+                        <button class="rm-icon-btn" aria-label="Scroll categories left" @click="scrollCategories(-1)"><i class="ti ti-chevron-left"></i></button>
+                        <button class="rm-icon-btn" aria-label="Scroll categories right" @click="scrollCategories(1)"><i class="ti ti-chevron-right"></i></button>
+                    </div>
                 </div>
-                <div class="rm-directory">
-                    <RouterLink v-for="category in data.categories" :key="category.id" :to="`/category/${category.slug}`">
+                <div ref="categoryTrack" class="rm-cat-track">
+                    <RouterLink v-for="category in data.categories" :key="category.id" :to="`/category/${category.slug}`" class="rm-cat">
                         <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
-                        <span class="min-w-0">
-                            <strong>{{ category.name }}</strong>
-                            <small>{{ category.products_count }} {{ category.products_count === 1 ? 'product' : 'products' }}</small>
-                        </span>
+                        <strong>{{ category.name }}</strong>
+                        <small>{{ category.products_count }} {{ category.products_count === 1 ? 'product' : 'products' }}</small>
                     </RouterLink>
                 </div>
             </section>
@@ -122,9 +137,53 @@ const failed = ref(false);
 const data = ref({ banners: [], categories: [], deals: [], sections: [], brands: [] });
 const active = ref(0);
 const paused = ref(false);
+const categoryTrack = ref(null);
 let timer = null;
 
+// Shown until the admin uploads banners. Photos are RevMart's own, links go to real categories.
+const defaultSlides = [
+    {
+        title: 'Brighter nights on the road',
+        text: 'LED headlight bulbs, fog lamps and cabin strips that fit most cars sold in Bangladesh.',
+        cta: 'Shop lighting',
+        image: '/images/banners/led-and-lighting.jpg',
+        link: '/category/led-and-lighting',
+    },
+    {
+        title: 'Engine oil, filters and fluids',
+        text: 'Mobil, Liqui Moly, Champion and Toyota genuine oils, plus coolant and brake fluid.',
+        cta: 'Shop performance',
+        image: '/images/banners/performance.jpg',
+        link: '/category/performance',
+    },
+    {
+        title: 'Wash, polish, protect',
+        text: 'Shampoo, wax, scratch removers and the cloths to use them with. Delivered to your door.',
+        cta: 'Shop car care',
+        image: '/images/banners/car-care.jpg',
+        link: '/category/car-care',
+    },
+    {
+        title: 'A cabin built for traffic',
+        text: 'Seat cushions, organisers and steering covers for the long drive home.',
+        cta: 'Shop interior',
+        image: '/images/banners/car-interior.jpg',
+        link: '/category/car-interior',
+    },
+];
+
+const slideCount = computed(() => data.value.banners.length || defaultSlides.length);
 const totalProducts = computed(() => data.value.categories.reduce((sum, category) => sum + category.products_count, 0));
+
+function go(index) {
+    active.value = (index + slideCount.value) % slideCount.value;
+}
+
+function scrollCategories(direction) {
+    const track = categoryTrack.value;
+
+    track?.scrollBy({ left: direction * track.clientWidth * 0.8, behavior: 'smooth' });
+}
 
 function followBanner(event, banner) {
     if (banner.link?.startsWith('/')) {
@@ -152,10 +211,8 @@ onMounted(async () => {
     await load();
 
     timer = setInterval(() => {
-        const total = data.value.banners.length;
-
-        if (!paused.value && total > 1 && !document.hidden) {
-            active.value = (active.value + 1) % total;
+        if (!paused.value && slideCount.value > 1 && !document.hidden) {
+            go(active.value + 1);
         }
     }, 6000);
 });
