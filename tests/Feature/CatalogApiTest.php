@@ -66,7 +66,7 @@ class CatalogApiTest extends TestCase
 
         $this->getJson('/api/v1/home')
             ->assertOk()
-            ->assertJsonStructure(['categories', 'featured', 'deals', 'sections']);
+            ->assertJsonStructure(['banners', 'categories', 'deals', 'sections', 'brands']);
     }
 
     public function test_wishlist_toggle(): void

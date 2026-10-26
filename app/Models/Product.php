@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'category_id', 'name', 'slug', 'sku', 'regular_price', 'sale_price', 'stock',
+    'category_id', 'brand_id', 'name', 'slug', 'sku', 'regular_price', 'sale_price', 'stock',
     'short_description', 'description', 'image', 'is_featured', 'is_active',
 ])]
 class Product extends Model
@@ -31,6 +31,8 @@ class Product extends Model
             'regular_price' => 'integer',
             'sale_price' => 'integer',
             'stock' => 'integer',
+            'rating' => 'float',
+            'reviews_count' => 'integer',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
         ];
@@ -42,6 +44,35 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsTo<Brand, $this>
+     */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    /**
+     * @return HasMany<Review, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /**
+     * Recalculate the cached rating from approved reviews.
+     */
+    public function refreshRating(): void
+    {
+        $stats = $this->reviews()->approved()->selectRaw('COUNT(*) as total, AVG(rating) as average')->first();
+
+        $this->forceFill([
+            'reviews_count' => (int) $stats->total,
+            'rating' => round((float) $stats->average, 1),
+        ])->save();
     }
 
     /**

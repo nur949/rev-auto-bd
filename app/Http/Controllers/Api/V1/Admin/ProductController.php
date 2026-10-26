@@ -21,11 +21,12 @@ class ProductController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $products = Product::with('category')
+        $products = Product::with(['category', 'brand'])
             ->when($request->query('search'), function ($query, string $search) {
                 $query->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('sku', 'like', "%{$search}%"));
             })
             ->when($request->query('category_id'), fn ($query, $categoryId) => $query->where('category_id', $categoryId))
+            ->when($request->query('brand_id'), fn ($query, $brandId) => $query->where('brand_id', $brandId))
             ->when($request->query('stock') === 'low', fn ($query) => $query->where('stock', '<=', 5))
             ->latest('id')
             ->paginate($request->integer('per_page', 15))
@@ -50,7 +51,7 @@ class ProductController extends Controller
             return $product;
         });
 
-        return (new ProductResource($product->load('images', 'category')))->response()->setStatusCode(201);
+        return (new ProductResource($product->load('images', 'category', 'brand')))->response()->setStatusCode(201);
     }
 
     /**
@@ -58,7 +59,7 @@ class ProductController extends Controller
      */
     public function show(Product $product): ProductResource
     {
-        return new ProductResource($product->load('images', 'category'));
+        return new ProductResource($product->load('images', 'category', 'brand'));
     }
 
     /**
@@ -78,7 +79,7 @@ class ProductController extends Controller
             $this->syncGallery($request, $product);
         });
 
-        return new ProductResource($product->refresh()->load('images', 'category'));
+        return new ProductResource($product->refresh()->load('images', 'category', 'brand'));
     }
 
     /**

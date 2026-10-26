@@ -30,6 +30,7 @@ class SaveProductRequest extends FormRequest
             'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique('products')->ignore($productId)],
             'sku' => ['required', 'string', 'max:60', Rule::unique('products')->ignore($productId)],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'brand_id' => ['nullable', 'integer', 'exists:brands,id'],
             'regular_price' => ['required', 'integer', 'min:1'],
             'sale_price' => ['nullable', 'integer', 'min:1', 'lt:regular_price'],
             'stock' => ['required', 'integer', 'min:0'],

@@ -18,7 +18,7 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $isDetail = $request->routeIs('api.v1.products.show', 'api.v1.admin.products.show', 'api.v1.admin.products.store', 'api.v1.admin.products.update');
+        $isDetail = $request->routeIs('api.v1.products.show', 'api.v1.products.compare', 'api.v1.admin.products.show', 'api.v1.admin.products.store', 'api.v1.admin.products.update');
 
         return [
             'id' => $this->id,
@@ -26,6 +26,7 @@ class ProductResource extends JsonResource
             'slug' => $this->slug,
             'sku' => $this->sku,
             'category_id' => $this->category_id,
+            'brand_id' => $this->brand_id,
             'regular_price' => $this->regular_price,
             'sale_price' => $this->sale_price,
             'price' => $this->price,
@@ -34,6 +35,8 @@ class ProductResource extends JsonResource
                 : 0,
             'stock' => $this->stock,
             'in_stock' => $this->stock > 0,
+            'rating' => $this->rating,
+            'reviews_count' => $this->reviews_count,
             'is_featured' => $this->is_featured,
             'is_active' => $this->is_active,
             'image' => self::url($this->image),
@@ -43,6 +46,7 @@ class ProductResource extends JsonResource
             ])),
             'category' => new CategoryResource($this->whenLoaded('category')),
             'category_name' => $this->whenLoaded('category', fn () => $this->category->name),
+            'brand' => new BrandResource($this->whenLoaded('brand')),
             'short_description' => $this->when($isDetail, $this->short_description),
             'description' => $this->when($isDetail, $this->description),
             'created_at' => $this->created_at,

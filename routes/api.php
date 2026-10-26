@@ -9,8 +9,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('home', V1\HomeController::class)->name('home');
     Route::get('categories', [V1\CategoryController::class, 'index'])->name('categories.index');
     Route::get('categories/{category:slug}', [V1\CategoryController::class, 'show'])->name('categories.show');
+    Route::get('brands', [V1\BrandController::class, 'index'])->name('brands.index');
+    Route::get('brands/{brand:slug}', [V1\BrandController::class, 'show'])->name('brands.show');
     Route::get('products', [V1\ProductController::class, 'index'])->name('products.index');
+    Route::get('products/compare', [V1\ProductController::class, 'compare'])->name('products.compare');
     Route::get('products/{product:slug}', [V1\ProductController::class, 'show'])->name('products.show');
+    Route::get('products/{product:slug}/reviews', [V1\ReviewController::class, 'index'])->name('products.reviews.index');
 
     Route::post('orders', [V1\OrderController::class, 'store'])->middleware('throttle:20,1')->name('orders.store');
     Route::get('orders/track', [V1\OrderController::class, 'track'])->middleware('throttle:30,1')->name('orders.track');
@@ -31,10 +35,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('wishlist', [V1\WishlistController::class, 'index'])->name('wishlist.index');
         Route::post('wishlist/{product}', [V1\WishlistController::class, 'toggle'])->name('wishlist.toggle');
 
+        Route::post('products/{product:slug}/reviews', [V1\ReviewController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('products.reviews.store');
+
         Route::prefix('admin')->name('admin.')->middleware(EnsureUserIsAdmin::class)->group(function () {
             Route::get('dashboard', Admin\DashboardController::class)->name('dashboard');
             Route::apiResource('products', Admin\ProductController::class);
             Route::apiResource('categories', Admin\CategoryController::class)->except('show');
+            Route::apiResource('brands', Admin\BrandController::class)->except('show');
+            Route::apiResource('banners', Admin\BannerController::class)->except('show');
+            Route::apiResource('reviews', Admin\ReviewController::class)->only(['index', 'update', 'destroy']);
             Route::apiResource('orders', Admin\OrderController::class)->only(['index', 'show', 'update']);
             Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
         });

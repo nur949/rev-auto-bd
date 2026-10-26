@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             $this->call([
                 CategorySeeder::class,
                 ProductSeeder::class,
+                BrandSeeder::class,
             ]);
 
             return;
@@ -53,6 +54,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CategorySeeder::class,
             ProductSeeder::class,
+            BrandSeeder::class,
         ]);
 
         $products = Product::all();
