@@ -108,7 +108,10 @@
             </div>
 
             <div v-if="tab === 'description'" class="rm-tab-panel" role="tabpanel">
-                <div v-if="product.description" class="rm-rich-text" v-html="safeHtml(product.description)"></div>
+                <div v-if="detailsLoading" aria-busy="true">
+                    <div v-for="n in 4" :key="n" class="rm-skeleton mb-2" :style="{ height: '14px', width: `${90 - n * 12}%` }"></div>
+                </div>
+                <div v-else-if="product.description" class="rm-rich-text" v-html="safeHtml(product.description)"></div>
                 <p v-else class="text-secondary mb-0">No description yet. Call us and we will tell you everything about this item.</p>
             </div>
 
@@ -186,6 +189,7 @@ import { useCompareStore } from '@/stores/compare';
 import { useToastStore } from '@/stores/toast';
 import { useWishlistStore } from '@/stores/wishlist';
 import { date, money, onImageError, placeholder } from '@/utils/format';
+import { previewFor } from '@/utils/preview';
 import { freeShippingOver, safeHtml, shippingZones } from '@/utils/shop';
 
 const route = useRoute();
@@ -197,6 +201,7 @@ const toast = useToastStore();
 const wishlist = useWishlistStore();
 
 const loading = ref(true);
+const detailsLoading = ref(true);
 const product = ref(null);
 const related = ref([]);
 const canReview = ref(false);
@@ -214,6 +219,15 @@ const gallery = computed(() => [product.value?.image, ...(product.value?.images 
 const maxQuantity = computed(() => Math.min(product.value?.stock || 1, 20));
 
 async function load() {
+    const preview = previewFor(route.params.slug);
+
+    if (preview) {
+        product.value = { ...preview, images: [] };
+        activeImage.value = preview.image || placeholder;
+        document.title = `${preview.name} - RevMart`;
+        loading.value = false;
+    }
+
     try {
         const { data } = await api.get(`/products/${route.params.slug}`);
         product.value = data.data;
@@ -225,6 +239,7 @@ async function load() {
         router.replace({ name: 'not-found', params: { pathMatch: route.path.substring(1).split('/') } });
     } finally {
         loading.value = false;
+        detailsLoading.value = false;
     }
 }
 

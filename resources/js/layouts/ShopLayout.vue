@@ -82,7 +82,7 @@
             </div>
         </header>
 
-        <main class="py-3 py-md-4">
+        <main class="rm-main py-3 py-md-4">
             <RouterView :key="$route.path" />
         </main>
 
@@ -175,7 +175,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import CartDrawer from '@/components/CartDrawer.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -207,6 +207,12 @@ const firstName = computed(() => auth.user?.name?.split(' ')[0]);
 const navCategories = computed(() => catalog.categories.slice(0, 6));
 
 catalog.load();
+
+// Fetch the product page code while the visitor browses, so opening a product never waits on a download.
+onMounted(() => {
+    const prefetch = () => import('@/pages/shop/Product.vue');
+    'requestIdleCallback' in window ? window.requestIdleCallback(prefetch) : setTimeout(prefetch, 1500);
+});
 
 watch(() => auth.isLoggedIn, (loggedIn) => {
     loggedIn ? wishlist.load() : wishlist.reset();

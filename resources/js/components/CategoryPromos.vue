@@ -18,7 +18,7 @@
                 <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
             </RouterLink>
 
-            <RouterLink v-else :to="`/product/${highlight.slug}`" class="rm-promo rm-promo-dark">
+            <RouterLink v-else :to="`/product/${highlight.slug}`" class="rm-promo rm-promo-dark" @click="rememberProduct(highlight)">
                 <div class="rm-promo-copy">
                     <span class="rm-promo-tag">{{ highlight.discount_percent ? `${highlight.discount_percent}% off` : `New in ${category.name}` }}</span>
                     <h3>{{ highlight.name }}</h3>
@@ -38,6 +38,7 @@
 <script setup>
 import { computed } from 'vue';
 import { money, onImageError, placeholder } from '@/utils/format';
+import { rememberProduct } from '@/utils/preview';
 
 const props = defineProps({
     category: { type: Object, required: true },

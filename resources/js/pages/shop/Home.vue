@@ -94,10 +94,10 @@
                 </div>
                 <div class="rm-deals">
                     <div v-for="product in data.deals" :key="product.id" class="rm-deal">
-                        <RouterLink :to="`/product/${product.slug}`" tabindex="-1" aria-hidden="true">
+                        <RouterLink :to="`/product/${product.slug}`" tabindex="-1" aria-hidden="true" @click="rememberProduct(product)">
                             <img :src="product.image || placeholder" alt="" loading="lazy" @error="onImageError">
                         </RouterLink>
-                        <RouterLink :to="`/product/${product.slug}`" class="rm-deal-name">{{ product.name }}</RouterLink>
+                        <RouterLink :to="`/product/${product.slug}`" class="rm-deal-name" @click="rememberProduct(product)">{{ product.name }}</RouterLink>
                         <div class="rm-deal-price">
                             <span class="rm-price">{{ money(product.price) }}</span>
                             <span class="rm-was">{{ money(product.regular_price) }}</span>
@@ -141,6 +141,7 @@ import api from '@/api';
 import CategoryPromos from '@/components/CategoryPromos.vue';
 import ProductRail from '@/components/ProductRail.vue';
 import { money, onImageError, placeholder } from '@/utils/format';
+import { rememberProduct } from '@/utils/preview';
 
 const router = useRouter();
 const loading = ref(true);

@@ -1,6 +1,6 @@
 <template>
     <article class="rm-card">
-        <RouterLink :to="`/product/${product.slug}`" class="rm-card-media" :class="{ 'is-out': !product.in_stock }" :aria-label="product.name">
+        <RouterLink :to="`/product/${product.slug}`" class="rm-card-media" :class="{ 'is-out': !product.in_stock }" :aria-label="product.name" @click="rememberProduct(product)">
             <img :src="product.image || placeholder" :alt="product.name" loading="lazy" @error="onImageError">
             <span v-if="!product.in_stock" class="rm-card-out">Out of stock</span>
         </RouterLink>
@@ -15,7 +15,7 @@
         </button>
 
         <div class="rm-card-body">
-            <RouterLink :to="`/product/${product.slug}`" class="rm-card-title">{{ product.name }}</RouterLink>
+            <RouterLink :to="`/product/${product.slug}`" class="rm-card-title" @click="rememberProduct(product)">{{ product.name }}</RouterLink>
             <StarRating v-if="product.reviews_count" :rating="product.rating" :count="product.reviews_count" />
 
             <div class="rm-price-row">
@@ -50,6 +50,7 @@ import { useCompareStore } from '@/stores/compare';
 import { useToastStore } from '@/stores/toast';
 import { useWishlistStore } from '@/stores/wishlist';
 import { money, onImageError, placeholder } from '@/utils/format';
+import { rememberProduct } from '@/utils/preview';
 
 const props = defineProps({
     product: { type: Object, required: true },
