@@ -63,20 +63,26 @@
 
             <section class="rm-section">
                 <div class="rm-section-head">
-                    <div>
-                        <h1 class="rm-section-title">Shop by category</h1>
-                        <p class="rm-section-note">{{ totalProducts }} products across {{ data.categories.length }} categories.</p>
-                    </div>
+                    <h1 class="rm-section-title">Shop by category</h1>
                     <div class="rm-section-tools">
-                        <button class="rm-icon-btn" aria-label="Scroll categories left" @click="scrollCategories(-1)"><i class="ti ti-chevron-left"></i></button>
-                        <button class="rm-icon-btn" aria-label="Scroll categories right" @click="scrollCategories(1)"><i class="ti ti-chevron-right"></i></button>
+                        <button class="rm-icon-btn" aria-label="Previous categories" @click="slideCategories(-1)"><i class="ti ti-chevron-left"></i></button>
+                        <button class="rm-icon-btn" aria-label="Next categories" @click="slideCategories(1)"><i class="ti ti-chevron-right"></i></button>
                     </div>
                 </div>
-                <div ref="categoryTrack" class="rm-cat-track">
+                <div
+                    ref="categoryTrack"
+                    class="rm-cat-track"
+                    aria-roledescription="carousel"
+                    aria-label="Categories"
+                    @mouseenter="categoriesPaused = true"
+                    @mouseleave="categoriesPaused = false"
+                    @focusin="categoriesPaused = true"
+                    @focusout="categoriesPaused = false"
+                    @touchstart.passive="categoriesPaused = true"
+                >
                     <RouterLink v-for="category in data.categories" :key="category.id" :to="`/category/${category.slug}`" class="rm-cat">
                         <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
                         <strong>{{ category.name }}</strong>
-                        <small>{{ category.products_count }} {{ category.products_count === 1 ? 'product' : 'products' }}</small>
                     </RouterLink>
                 </div>
             </section>
@@ -139,6 +145,7 @@ const active = ref(0);
 const paused = ref(false);
 const categoryTrack = ref(null);
 let timer = null;
+let categoryTimer = null;
 
 // Shown until the admin uploads banners. Photos are RevMart's own, links go to real categories.
 const defaultSlides = [
@@ -172,17 +179,33 @@ const defaultSlides = [
     },
 ];
 
+const categoriesPaused = ref(false);
 const slideCount = computed(() => data.value.banners.length || defaultSlides.length);
-const totalProducts = computed(() => data.value.categories.reduce((sum, category) => sum + category.products_count, 0));
 
 function go(index) {
     active.value = (index + slideCount.value) % slideCount.value;
 }
 
-function scrollCategories(direction) {
+// Moves one tile at a time and wraps around at either end.
+function slideCategories(direction) {
     const track = categoryTrack.value;
+    const tile = track?.firstElementChild;
 
-    track?.scrollBy({ left: direction * track.clientWidth * 0.8, behavior: 'smooth' });
+    if (!tile) {
+        return;
+    }
+
+    const step = tile.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    const atStart = track.scrollLeft <= 4;
+
+    if (direction > 0 && atEnd) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+    } else if (direction < 0 && atStart) {
+        track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+    } else {
+        track.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }
 }
 
 function followBanner(event, banner) {
@@ -215,7 +238,18 @@ onMounted(async () => {
             go(active.value + 1);
         }
     }, 6000);
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        categoryTimer = setInterval(() => {
+            if (!categoriesPaused.value && !document.hidden) {
+                slideCategories(1);
+            }
+        }, 3500);
+    }
 });
 
-onBeforeUnmount(() => clearInterval(timer));
+onBeforeUnmount(() => {
+    clearInterval(timer);
+    clearInterval(categoryTimer);
+});
 </script>
