@@ -1,0 +1,41 @@
+<!doctype html><body style="margin:0"><iframe id="f" width="1280" height="900" style="border:0"></iframe><script src="/zz-lib.js"></script><script>
+start('/', async () => {
+    log('overflow', overflow());
+    log('heroSlides', $$('.rm-hero-slide').length);
+    const track = $('.rm-hero-track');
+    $('.rm-hero-nav.next').click(); await wait(600); log('heroAfterNext', track.style.transform);
+    $('.rm-hero-nav.prev').click(); await wait(600); log('heroAfterPrev', track.style.transform);
+    $$('.rm-hero-dots button')[2].click(); await wait(600); log('heroDot3', track.style.transform);
+    const cat = $('.rm-cat-track');
+    const tools = $$('.rm-section-tools .rm-icon-btn');
+    const s0 = cat.scrollLeft; tools[1].click(); await wait(800); log('catNext', [s0, cat.scrollLeft]);
+    tools[0].click(); await wait(800); log('catPrev', cat.scrollLeft);
+    tools[0].click(); await wait(800); log('catPrevWrap', [cat.scrollLeft, cat.scrollWidth - cat.clientWidth]);
+    log('catTiles', $$('.rm-cat').length + ' countText=' + !!$('.rm-cat small'));
+    log('dealRows', $$('.rm-deal').length);
+    log('promos', $$('.rm-promos').map((p) => p.children.length).join(','));
+    log('promoTypes', $$('.rm-promo').map((p) => p.className.replace('rm-promo ', '')).join(','));
+    log('rails', $$('.rm-rail').map((r) => r.children.length).join(','));
+    log('brandLinks', $$('.rm-brand-index a').length);
+    log('footer', txt('.rm-footer-bar'));
+    // emojis / em dashes in our chrome (exclude product names)
+    const chrome = [...D().querySelectorAll('.rm-topline,.rm-header,.rm-hero-copy,.rm-section-head,.rm-footer,.rm-bottom-nav,.rm-promo-cta,.rm-promo-tag')].map((e) => e.textContent).join(' ');
+    log('emojiChrome', (chrome.match(/\p{Extended_Pictographic}/gu) || []).join(''));
+    log('emDashChrome', (chrome.match(/—/g) || []).length);
+    // gradients and radii
+    const grads = [...D().querySelectorAll('*')].filter((e) => getComputedStyle(e).backgroundImage.includes('gradient')).map((e) => e.className).slice(0, 5);
+    log('gradients', grads);
+    const radii = new Set([...D().querySelectorAll('.rm-shop *')].map((e) => getComputedStyle(e).borderTopLeftRadius).filter((r) => r !== '0px'));
+    log('radii', [...radii]);
+    // promo link -> category
+    const promo = $('.rm-promo-light'); promo.click(); await wait(1500); log('promoLink', W().location.pathname + ' h1=' + txt('.rm-page-head h1'));
+    W().history.back(); await wait(1500);
+    $('.rm-promo-dark').click(); await wait(1500); log('promoDark', W().location.pathname.slice(0, 40) + ' h1=' + (txt('.rm-pdp h1') || '').slice(0, 30));
+    W().history.back(); await wait(1500);
+    $('.rm-deal-name').click(); await wait(1500); log('dealLink', W().location.pathname.slice(0, 40) + ' h1=' + (txt('.rm-pdp h1') || '').slice(0, 30));
+    W().history.back(); await wait(1500);
+    $('.rm-brand-index a').click(); await wait(1500); log('brandLink', W().location.pathname + ' h1=' + txt('.rm-page-head h1') + ' results=' + txt('.rm-result'));
+    W().history.back(); await wait(1500);
+    $('.rm-cat').click(); await wait(1500); log('catLink', W().location.pathname + ' result=' + txt('.rm-result'));
+});
+</script>

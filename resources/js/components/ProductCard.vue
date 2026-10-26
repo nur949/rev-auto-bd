@@ -64,7 +64,12 @@ const wishlist = useWishlistStore();
 const router = useRouter();
 
 function addToCart() {
-    cart.add(props.product);
+    if (!cart.add(props.product)) {
+        toast.error('Your cart already has all we have in stock of this item.');
+
+        return;
+    }
+
     cart.openDrawer();
 }
 

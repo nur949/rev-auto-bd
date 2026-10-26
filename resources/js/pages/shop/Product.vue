@@ -65,13 +65,17 @@
 
                     <div v-if="product.in_stock" class="rm-buy">
                         <div class="rm-qty">
-                            <button aria-label="Decrease quantity" @click="quantity = Math.max(1, quantity - 1)"><i class="ti ti-minus"></i></button>
+                            <button aria-label="Decrease quantity" :disabled="quantity <= 1" @click="quantity = Math.max(1, quantity - 1)"><i class="ti ti-minus"></i></button>
                             <input v-model.number="quantity" type="number" min="1" :max="maxQuantity" aria-label="Quantity" @blur="clampQuantity">
-                            <button aria-label="Increase quantity" @click="quantity = Math.min(maxQuantity, quantity + 1)"><i class="ti ti-plus"></i></button>
+                            <button aria-label="Increase quantity" :disabled="quantity >= maxQuantity" @click="quantity = Math.min(maxQuantity, quantity + 1)"><i class="ti ti-plus"></i></button>
                         </div>
                         <button class="btn btn-primary" @click="addToCart"><i class="ti ti-shopping-cart-plus me-1"></i>Add to cart</button>
                         <button class="btn btn-outline-dark" @click="buyNow">Buy now</button>
                     </div>
+                    <p v-if="product.in_stock && quantity >= maxQuantity" class="rm-qty-note">
+                        {{ product.stock === 1 ? 'Only 1 left, so you can order one.' : product.stock <= 20 ? `Only ${product.stock} in stock.` : 'Up to 20 per order. Call us for bulk orders.' }}
+                    </p>
+                    <p v-if="inCart" class="rm-qty-note">{{ inCart }} already in your cart.</p>
                     <div v-else class="alert alert-warning">This item is out of stock right now. Save it to your wishlist and check back soon.</div>
 
                     <div class="rm-links">
@@ -184,7 +188,7 @@ import api, { errorMessage, fieldErrors } from '@/api';
 import ProductRail from '@/components/ProductRail.vue';
 import StarRating from '@/components/StarRating.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useCartStore } from '@/stores/cart';
+import { maxFor, useCartStore } from '@/stores/cart';
 import { useCompareStore } from '@/stores/compare';
 import { useToastStore } from '@/stores/toast';
 import { useWishlistStore } from '@/stores/wishlist';
@@ -216,7 +220,8 @@ const reviewForm = reactive({ rating: 5, body: '' });
 const reviewErrors = ref({});
 
 const gallery = computed(() => [product.value?.image, ...(product.value?.images || []).map((image) => image.url)].filter(Boolean));
-const maxQuantity = computed(() => Math.min(product.value?.stock || 1, 20));
+const maxQuantity = computed(() => (product.value ? maxFor(product.value) : 1));
+const inCart = computed(() => (product.value ? cart.quantityOf(product.value.id) : 0));
 
 async function load() {
     const preview = previewFor(route.params.slug);
@@ -285,7 +290,18 @@ function clampQuantity() {
 
 function addToCart() {
     clampQuantity();
-    cart.add(product.value, quantity.value);
+    const added = cart.add(product.value, quantity.value);
+
+    if (!added) {
+        toast.error(`Your cart already has all ${maxQuantity.value} we can send.`);
+
+        return;
+    }
+
+    if (added < quantity.value) {
+        toast.success(`Added ${added}. That is all we have in stock.`);
+    }
+
     cart.openDrawer();
 }
 

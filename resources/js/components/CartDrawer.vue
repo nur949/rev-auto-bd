@@ -39,10 +39,11 @@
                             <div class="rm-qty rm-qty-sm">
                                 <button :aria-label="`Decrease ${item.name}`" :disabled="item.quantity <= 1" @click="cart.setQuantity(item.id, item.quantity - 1)"><i class="ti ti-minus"></i></button>
                                 <span aria-live="polite">{{ item.quantity }}</span>
-                                <button :aria-label="`Increase ${item.name}`" @click="cart.setQuantity(item.id, item.quantity + 1)"><i class="ti ti-plus"></i></button>
+                                <button :aria-label="`Increase ${item.name}`" :disabled="item.quantity >= maxFor(item)" @click="cart.setQuantity(item.id, item.quantity + 1)"><i class="ti ti-plus"></i></button>
                             </div>
                             <span class="rm-price">{{ money(item.price * item.quantity) }}</span>
                         </div>
+                        <p v-if="item.quantity >= maxFor(item) && item.stock && item.stock <= 20" class="rm-qty-note mb-0">Only {{ item.stock }} in stock.</p>
                         <button class="rm-cart-drawer-remove" @click="cart.remove(item.id)">Remove</button>
                     </div>
                 </li>
@@ -64,7 +65,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { useCartStore } from '@/stores/cart';
+import { maxFor, useCartStore } from '@/stores/cart';
 import { money, onImageError, placeholder } from '@/utils/format';
 import { freeShippingOver } from '@/utils/shop';
 

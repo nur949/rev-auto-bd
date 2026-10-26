@@ -1,12 +1,21 @@
 <template>
-    <div class="container-tight py-6">
-        <div class="empty">
-            <div class="empty-header">404</div>
-            <p class="empty-title">Oops… page not found</p>
-            <p class="empty-subtitle text-secondary">The page or product you are looking for does not exist.</p>
-            <div class="empty-action">
-                <RouterLink to="/" class="btn btn-primary"><i class="ti ti-arrow-left me-1"></i>Back to home</RouterLink>
+    <div class="container-xl rm-narrow">
+        <div class="rm-done">
+            <p class="text-secondary mb-1">Error 404</p>
+            <h1>This page is not here</h1>
+            <p>The link may be old, or the product may have been removed. Try searching for it instead.</p>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                <RouterLink to="/shop" class="btn btn-dark">Browse products</RouterLink>
+                <RouterLink to="/" class="btn btn-outline-dark">Go to the home page</RouterLink>
             </div>
         </div>
     </div>
 </template>
+
+<script setup>
+import { onMounted } from 'vue';
+
+onMounted(() => {
+    document.title = 'Page not found - RevMart';
+});
+</script>

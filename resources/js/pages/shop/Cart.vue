@@ -1,91 +1,81 @@
 <template>
     <div class="container-xl">
-        <h1 class="fs-1 fw-bold mb-3">Shopping Cart</h1>
-
-        <div v-if="!cart.items.length" class="empty bg-white rounded">
-            <div class="empty-icon"><i class="ti ti-shopping-cart-off fs-1"></i></div>
-            <p class="empty-title">Your cart is empty</p>
-            <p class="empty-subtitle text-secondary">Browse our categories and add something you like.</p>
-            <div class="empty-action"><RouterLink to="/shop" class="btn btn-primary">Start Shopping</RouterLink></div>
+        <div class="rm-page-head">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><RouterLink to="/">Home</RouterLink></li>
+                <li class="breadcrumb-item active" aria-current="page">Cart</li>
+            </ol>
+            <h1>Your cart</h1>
         </div>
 
-        <div v-else class="row g-4">
-            <div class="col-lg-8">
-                <div class="card border-0">
-                    <div class="d-md-none">
-                        <div v-for="item in cart.items" :key="item.id" class="rm-cart-item">
+        <div v-if="!cart.items.length" class="rm-empty">
+            <h2>Your cart is empty</h2>
+            <p>Browse the shop and add what your car needs.</p>
+            <RouterLink to="/shop" class="btn btn-dark">Browse products</RouterLink>
+        </div>
+
+        <div v-else class="rm-checkout">
+            <div class="min-w-0">
+                <ul class="rm-lines">
+                    <li v-for="item in cart.items" :key="item.id">
+                        <RouterLink :to="`/product/${item.slug}`" class="rm-line-img" tabindex="-1" aria-hidden="true">
                             <img :src="item.image || placeholder" alt="" @error="onImageError">
-                            <div class="flex-fill min-w-0">
-                                <RouterLink :to="`/product/${item.slug}`" class="text-reset small fw-medium d-block mb-1">{{ item.name }}</RouterLink>
-                                <div class="fw-bold mb-2">{{ money(item.price * item.quantity) }} <span v-if="item.quantity > 1" class="text-secondary small fw-normal">({{ money(item.price) }} each)</span></div>
-                                <div class="d-flex align-items-center justify-content-between">
-                                    <div class="input-group input-group-sm" style="width: 108px">
-                                        <button class="btn btn-icon" aria-label="Decrease" @click="cart.setQuantity(item.id, item.quantity - 1)"><i class="ti ti-minus"></i></button>
-                                        <input :value="item.quantity" type="number" class="form-control text-center" aria-label="Quantity" @change="cart.setQuantity(item.id, Number($event.target.value))">
-                                        <button class="btn btn-icon" aria-label="Increase" @click="cart.setQuantity(item.id, item.quantity + 1)"><i class="ti ti-plus"></i></button>
-                                    </div>
-                                    <button class="btn btn-ghost-danger btn-sm" @click="cart.remove(item.id)"><i class="ti ti-trash me-1"></i>Remove</button>
-                                </div>
-                            </div>
+                        </RouterLink>
+                        <div class="rm-line-main">
+                            <RouterLink :to="`/product/${item.slug}`" class="rm-line-name">{{ item.name }}</RouterLink>
+                            <div class="rm-line-unit">{{ money(item.price) }} each</div>
+                            <p v-if="item.quantity >= maxFor(item) && item.stock && item.stock <= 20" class="rm-qty-note mb-0">Only {{ item.stock }} in stock.</p>
                         </div>
-                    </div>
-                    <div class="table-responsive d-none d-md-block">
-                        <table class="table table-vcenter card-table">
-                            <thead>
-                                <tr><th>Product</th><th>Price</th><th class="text-center">Quantity</th><th class="text-end">Total</th><th></th></tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="item in cart.items" :key="item.id">
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <img :src="item.image || placeholder" class="admin-thumb" alt="" @error="onImageError">
-                                            <RouterLink :to="`/product/${item.slug}`" class="text-reset small fw-medium" style="max-width: 280px">{{ item.name }}</RouterLink>
-                                        </div>
-                                    </td>
-                                    <td class="text-nowrap">{{ money(item.price) }}</td>
-                                    <td>
-                                        <div class="input-group input-group-sm mx-auto" style="width: 110px">
-                                            <button class="btn btn-icon" @click="cart.setQuantity(item.id, item.quantity - 1)"><i class="ti ti-minus"></i></button>
-                                            <input :value="item.quantity" type="number" class="form-control text-center" @change="cart.setQuantity(item.id, Number($event.target.value))">
-                                            <button class="btn btn-icon" @click="cart.setQuantity(item.id, item.quantity + 1)"><i class="ti ti-plus"></i></button>
-                                        </div>
-                                    </td>
-                                    <td class="text-end fw-bold text-nowrap">{{ money(item.price * item.quantity) }}</td>
-                                    <td class="text-end">
-                                        <button class="btn btn-ghost-danger btn-icon btn-sm" title="Remove" @click="cart.remove(item.id)"><i class="ti ti-trash"></i></button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="card-footer d-flex justify-content-between gap-2">
-                        <RouterLink to="/shop" class="btn"><i class="ti ti-arrow-left me-1"></i>Keep shopping</RouterLink>
-                        <button class="btn btn-ghost-danger" @click="cart.clear()">Clear cart</button>
-                    </div>
+                        <div class="rm-qty rm-qty-sm">
+                            <button :aria-label="`Decrease ${item.name}`" :disabled="item.quantity <= 1" @click="cart.setQuantity(item.id, item.quantity - 1)"><i class="ti ti-minus"></i></button>
+                            <span aria-live="polite">{{ item.quantity }}</span>
+                            <button :aria-label="`Increase ${item.name}`" :disabled="item.quantity >= maxFor(item)" @click="cart.setQuantity(item.id, item.quantity + 1)"><i class="ti ti-plus"></i></button>
+                        </div>
+                        <div class="rm-line-total">
+                            <span class="rm-price">{{ money(item.price * item.quantity) }}</span>
+                            <button class="rm-cart-drawer-remove" @click="cart.remove(item.id)">Remove</button>
+                        </div>
+                    </li>
+                </ul>
+                <div class="d-flex justify-content-between gap-2 mt-3">
+                    <RouterLink to="/shop" class="rm-link">Keep shopping</RouterLink>
+                    <button class="rm-link border-0 bg-transparent p-0" @click="clearCart">Clear cart</button>
                 </div>
             </div>
-            <div class="col-lg-4">
-                <div class="card border-0">
-                    <div class="card-header"><h3 class="card-title">Order Summary</h3></div>
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between mb-2"><span>Subtotal ({{ cart.count }} items)</span><strong>{{ money(cart.subtotal) }}</strong></div>
-                        <div class="d-flex justify-content-between mb-2 text-secondary small"><span>Shipping</span><span>Calculated at checkout</span></div>
-                        <div v-if="cart.subtotal < freeShippingOver" class="alert alert-info small py-2">
-                            Add {{ money(freeShippingOver - cart.subtotal) }} more for <strong>free delivery</strong>.
-                        </div>
-                        <div v-else class="alert alert-success small py-2"><i class="ti ti-truck me-1"></i>You get free delivery!</div>
-                        <RouterLink to="/checkout" class="btn btn-primary w-100 btn-lg">Proceed to Checkout</RouterLink>
-                    </div>
-                </div>
-            </div>
+
+            <aside class="rm-summary">
+                <h2>Order summary</h2>
+                <dl>
+                    <dt>Subtotal ({{ cart.count }} {{ cart.count === 1 ? 'item' : 'items' }})</dt>
+                    <dd>{{ money(cart.subtotal) }}</dd>
+                    <dt>Delivery</dt>
+                    <dd>{{ cart.subtotal >= freeShippingOver ? 'Free' : 'Added at checkout' }}</dd>
+                </dl>
+                <p class="rm-summary-note">
+                    <template v-if="cart.subtotal < freeShippingOver">Add {{ money(freeShippingOver - cart.subtotal) }} more for free delivery.</template>
+                    <template v-else>This order gets free delivery.</template>
+                </p>
+                <RouterLink to="/checkout" class="btn btn-primary w-100">Go to checkout</RouterLink>
+            </aside>
         </div>
     </div>
 </template>
 
 <script setup>
-import { useCartStore } from '@/stores/cart';
+import { onMounted } from 'vue';
+import { maxFor, useCartStore } from '@/stores/cart';
 import { money, onImageError, placeholder } from '@/utils/format';
 import { freeShippingOver } from '@/utils/shop';
 
 const cart = useCartStore();
+
+function clearCart() {
+    if (confirm('Remove everything from your cart?')) {
+        cart.clear();
+    }
+}
+
+onMounted(() => {
+    document.title = 'Your cart - RevMart';
+});
 </script>

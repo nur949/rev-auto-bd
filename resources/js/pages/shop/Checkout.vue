@@ -1,116 +1,124 @@
 <template>
     <div class="container-xl">
-        <h1 class="fs-1 fw-bold mb-3">Checkout</h1>
-
-        <div v-if="!cart.items.length" class="empty bg-white rounded">
-            <p class="empty-title">Your cart is empty</p>
-            <div class="empty-action"><RouterLink to="/shop" class="btn btn-primary">Start Shopping</RouterLink></div>
+        <div class="rm-page-head">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><RouterLink to="/">Home</RouterLink></li>
+                <li class="breadcrumb-item"><RouterLink to="/cart">Cart</RouterLink></li>
+                <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+            </ol>
+            <h1>Checkout</h1>
         </div>
 
-        <form v-else class="row g-4" @submit.prevent="placeOrder">
-            <div class="col-lg-7">
-                <div class="card border-0">
-                    <div class="card-header"><h3 class="card-title"><i class="ti ti-map-pin me-1 text-primary"></i>Delivery Information</h3></div>
-                    <div class="card-body">
-                        <div v-if="!auth.isLoggedIn" class="alert alert-info small py-2">
-                            Have an account? <RouterLink :to="{ name: 'login', query: { redirect: '/checkout' } }">Sign in</RouterLink> to track orders easily.
+        <div v-if="!cart.items.length" class="rm-empty">
+            <h2>Your cart is empty</h2>
+            <p>Add something to your cart before checking out.</p>
+            <RouterLink to="/shop" class="btn btn-dark">Browse products</RouterLink>
+        </div>
+
+        <form v-else class="rm-checkout" novalidate @submit.prevent="placeOrder">
+            <div class="min-w-0">
+                <p v-if="!auth.isLoggedIn" class="rm-summary-note mb-4">
+                    Ordered before? <RouterLink :to="{ name: 'login', query: { redirect: '/checkout' } }" class="rm-link">Sign in</RouterLink> to see your orders in one place. You can also check out as a guest.
+                </p>
+
+                <fieldset class="rm-fieldset">
+                    <legend>Delivery details</legend>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label required" for="co-name">Full name</label>
+                            <input id="co-name" v-model="form.customer_name" class="form-control" :class="{ 'is-invalid': errors.customer_name }" autocomplete="name" required>
+                            <div class="invalid-feedback">{{ errors.customer_name }}</div>
                         </div>
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label required">Full Name</label>
-                                <input v-model="form.customer_name" class="form-control" :class="{ 'is-invalid': errors.customer_name }" required>
-                                <div class="invalid-feedback">{{ errors.customer_name }}</div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label required">Mobile Number</label>
-                                <input v-model="form.phone" class="form-control" :class="{ 'is-invalid': errors.phone }" placeholder="01XXXXXXXXX" required>
-                                <div class="invalid-feedback">{{ errors.phone }}</div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Email (optional)</label>
-                                <input v-model="form.email" type="email" class="form-control" :class="{ 'is-invalid': errors.email }">
-                                <div class="invalid-feedback">{{ errors.email }}</div>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label required">City / District</label>
-                                <input v-model="form.city" class="form-control" :class="{ 'is-invalid': errors.city }" required>
-                                <div class="invalid-feedback">{{ errors.city }}</div>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label required">Full Address</label>
-                                <textarea v-model="form.address" rows="2" class="form-control" :class="{ 'is-invalid': errors.address }" placeholder="House, road, area" required></textarea>
-                                <div class="invalid-feedback">{{ errors.address }}</div>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label required">Delivery Area</label>
-                                <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column flex-sm-row">
-                                    <label v-for="(zone, key) in shippingZones" :key="key" class="form-selectgroup-item flex-fill">
-                                        <input v-model="form.shipping_zone" type="radio" :value="key" class="form-selectgroup-input">
-                                        <div class="form-selectgroup-label d-flex align-items-center p-3">
-                                            <span class="form-selectgroup-check me-3"></span>
-                                            <span class="flex-fill text-start">{{ zone.label }}</span>
-                                            <strong>{{ money(zone.cost) }}</strong>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label">Order Note</label>
-                                <textarea v-model="form.note" rows="2" class="form-control" placeholder="Anything we should know?"></textarea>
-                            </div>
+                        <div class="col-md-6">
+                            <label class="form-label required" for="co-phone">Mobile number</label>
+                            <input id="co-phone" v-model="form.phone" type="tel" inputmode="numeric" class="form-control" :class="{ 'is-invalid': errors.phone }" placeholder="01XXXXXXXXX" autocomplete="tel" required>
+                            <div class="invalid-feedback">{{ errors.phone }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="co-email">Email <span class="text-secondary fw-normal">(optional)</span></label>
+                            <input id="co-email" v-model="form.email" type="email" class="form-control" :class="{ 'is-invalid': errors.email }" autocomplete="email">
+                            <div class="invalid-feedback">{{ errors.email }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label required" for="co-city">City or district</label>
+                            <input id="co-city" v-model="form.city" class="form-control" :class="{ 'is-invalid': errors.city }" autocomplete="address-level2" required>
+                            <div class="invalid-feedback">{{ errors.city }}</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label required" for="co-address">Full address</label>
+                            <textarea id="co-address" v-model="form.address" rows="2" class="form-control" :class="{ 'is-invalid': errors.address }" placeholder="House, road, area" autocomplete="street-address" required></textarea>
+                            <div class="invalid-feedback">{{ errors.address }}</div>
                         </div>
                     </div>
-                </div>
+                </fieldset>
 
-                <div class="card border-0 mt-3">
-                    <div class="card-header"><h3 class="card-title"><i class="ti ti-wallet me-1 text-primary"></i>Payment Method</h3></div>
-                    <div class="card-body">
-                        <label class="form-check">
-                            <input class="form-check-input" type="radio" checked>
-                            <span class="form-check-label"><strong>Cash on Delivery</strong> - pay when you receive the product</span>
+                <fieldset class="rm-fieldset">
+                    <legend>Delivery area</legend>
+                    <div class="rm-options">
+                        <label v-for="(zone, key) in shippingZones" :key="key" class="rm-option" :class="{ active: form.shipping_zone === key }">
+                            <input v-model="form.shipping_zone" type="radio" name="shipping_zone" :value="key">
+                            <span class="flex-fill">{{ zone.label }}</span>
+                            <strong>{{ cart.subtotal >= freeShippingOver ? 'Free' : money(zone.cost) }}</strong>
                         </label>
                     </div>
-                </div>
+                    <div v-if="errors.shipping_zone" class="invalid-feedback d-block">{{ errors.shipping_zone }}</div>
+                </fieldset>
+
+                <fieldset class="rm-fieldset">
+                    <legend>Payment</legend>
+                    <div class="rm-options">
+                        <label class="rm-option active">
+                            <input type="radio" name="payment" checked readonly>
+                            <span class="flex-fill">Cash on delivery<small class="d-block text-secondary">We call to confirm, then you pay the rider when it arrives.</small></span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="rm-fieldset">
+                    <legend>Order note <span class="text-secondary fw-normal">(optional)</span></legend>
+                    <textarea v-model="form.note" rows="2" class="form-control" maxlength="500" aria-label="Order note" placeholder="Car model, a landmark near your address, a good time to call"></textarea>
+                </fieldset>
             </div>
 
-            <div class="col-lg-5">
-                <div class="card border-0 sticky-lg-top" style="top: 140px">
-                    <div class="card-header"><h3 class="card-title">Your Order</h3></div>
-                    <div class="list-group list-group-flush">
-                        <div v-for="item in cart.items" :key="item.id" class="list-group-item d-flex align-items-center gap-2">
-                            <img :src="item.image || placeholder" class="admin-thumb" alt="" @error="onImageError">
-                            <div class="flex-fill small text-truncate">{{ item.name }}<div class="text-secondary">{{ item.quantity }} × {{ money(item.price) }}</div></div>
-                            <strong class="small text-nowrap">{{ money(item.price * item.quantity) }}</strong>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>{{ money(cart.subtotal) }}</span></div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Delivery</span>
-                            <span :class="{ 'text-success': !shipping }">{{ shipping ? money(shipping) : 'Free' }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between fs-2 fw-bold border-top pt-2 mb-3"><span>Total</span><span class="text-primary">{{ money(cart.subtotal + shipping) }}</span></div>
-                        <div v-if="errors.items" class="alert alert-danger small py-2">{{ errors.items }}</div>
-                        <button class="btn btn-primary btn-lg w-100" :disabled="submitting">
-                            <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>
-                            Confirm Order
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <aside class="rm-summary">
+                <h2>Your order</h2>
+                <ul class="rm-summary-items">
+                    <li v-for="item in cart.items" :key="item.id">
+                        <img :src="item.image || placeholder" alt="" @error="onImageError">
+                        <span class="min-w-0">
+                            <span class="rm-summary-name">{{ item.name }}</span>
+                            <small>{{ item.quantity }} &times; {{ money(item.price) }}</small>
+                        </span>
+                        <strong>{{ money(item.price * item.quantity) }}</strong>
+                    </li>
+                </ul>
+                <dl>
+                    <dt>Subtotal</dt>
+                    <dd>{{ money(cart.subtotal) }}</dd>
+                    <dt>Delivery</dt>
+                    <dd>{{ shipping ? money(shipping) : 'Free' }}</dd>
+                    <dt class="rm-total">Total</dt>
+                    <dd class="rm-total">{{ money(cart.subtotal + shipping) }}</dd>
+                </dl>
+                <p v-if="errors.items" class="text-danger small">{{ errors.items }}</p>
+                <button class="btn btn-primary w-100" :disabled="submitting">
+                    <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>Place order
+                </button>
+                <p class="rm-summary-note mt-2 mb-0">You pay {{ money(cart.subtotal + shipping) }} in cash when the order arrives.</p>
+            </aside>
         </form>
     </div>
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api, { errorMessage, fieldErrors } from '@/api';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useToastStore } from '@/stores/toast';
 import { money, onImageError, placeholder } from '@/utils/format';
-import { shippingCost, shippingZones } from '@/utils/shop';
+import { freeShippingOver, shippingCost, shippingZones } from '@/utils/shop';
 
 const auth = useAuthStore();
 const cart = useCartStore();
@@ -147,8 +155,14 @@ async function placeOrder() {
     } catch (error) {
         errors.value = fieldErrors(error);
         toast.error(errorMessage(error));
+        await nextTick();
+        document.querySelector('.rm-checkout .is-invalid')?.focus();
     } finally {
         submitting.value = false;
     }
 }
+
+onMounted(() => {
+    document.title = 'Checkout - RevMart';
+});
 </script>

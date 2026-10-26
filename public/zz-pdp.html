@@ -1,0 +1,49 @@
+<!doctype html><body style="margin:0"><iframe id="f" width="1280" height="900" style="border:0"></iframe><script src="/zz-lib.js"></script><script>
+start('/product/bullsone-engine-flush-deep-internal-cleaning', async () => {
+    W().localStorage.removeItem('rm_cart'); W().localStorage.removeItem('rm_compare');
+    W().location.reload(); await new Promise((r) => f.addEventListener('load', r, { once: true })); hook(); await wait(2000);
+    log('overflow', overflow());
+    log('h1', (txt('.rm-pdp h1') || '').slice(0, 40) + ' meta=' + txt('.rm-meta'));
+    const plus = () => $('.rm-buy button[aria-label="Increase quantity"]');
+    const minus = () => $('.rm-buy button[aria-label="Decrease quantity"]');
+    const qty = () => $('.rm-buy .rm-qty input').value;
+    log('stock1Buttons', 'plusDisabled=' + plus().disabled + ' minusDisabled=' + minus().disabled + ' note=' + txt('.rm-qty-note'));
+    // typing a big number then add
+    const inp = $('.rm-buy .rm-qty input'); setInput(inp, '9'); inp.dispatchEvent(new Event('blur')); await wait(200); log('typed9', qty());
+    $('.rm-buy .btn-primary').click(); await wait(600);
+    log('drawerOpen', !!$('.rm-cart-drawer.open') + ' items=' + $$('.rm-cart-drawer-items li').length + ' cartQty=' + txt('.rm-cart-drawer-items .rm-qty span') + ' plusDisabled=' + $('.rm-cart-drawer-items button[aria-label^="Increase"]').disabled + ' note=' + txt('.rm-cart-drawer-items .rm-qty-note'));
+    log('freeNote', txt('.rm-cart-drawer-note'));
+    // Esc close
+    $('.rm-cart-drawer').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(400); log('escClosed', !$('.rm-cart-drawer.open'));
+    // add again -> should toast error
+    $('.rm-buy .btn-primary').click(); await wait(600);
+    log('addAgain', 'drawer=' + !!$('.rm-cart-drawer.open') + ' toast=' + txt('.rm-toasts') + ' inCartNote=' + $$('.rm-qty-note').map((n) => n.textContent.trim()).join('/'));
+    // wishlist logged out
+    $$('.rm-link-btn')[0].click(); await wait(1200); log('wishLoggedOut', W().location.pathname + W().location.search);
+    W().history.back(); await wait(2000);
+    // compare
+    $$('.rm-link-btn')[1].click(); await wait(300); log('compareToggle', txt('.rm-link-btn.active') + ' ls=' + W().localStorage.getItem('rm_compare') + ' header=' + $$('.rm-action').map((a) => a.textContent.trim()).filter(Boolean).join('|'));
+    // reviews tab
+    $$('.rm-tabs button')[1].click(); await wait(1200); log('reviewsTab', txt('.rm-tab-panel').slice(0, 100));
+    log('relatedCards', $$('.rm-rail .rm-card').length);
+    // buy now
+    $$('.rm-tabs button')[0].click();
+    $('.rm-buy .btn-outline-dark').click(); await wait(1500); log('buyNow', W().location.pathname + ' cartLS=' + W().localStorage.getItem('rm_cart').slice(0, 80));
+    // a normal stock product via card click from shop
+    await nav('/shop?sort=latest', 1800);
+    $('.rm-card-title').click(); await wait(1800);
+    log('fromCard', (txt('.rm-pdp h1') || '').slice(0, 30) + ' stockMeta=' + txt('.rm-meta'));
+    for (let i = 0; i < 25; i++) { const b = plus(); if (!b || b.disabled) break; b.click(); await wait(30); }
+    log('capQty', qty() + ' plusDisabled=' + plus().disabled + ' note=' + txt('.rm-qty-note'));
+    // card add to cart from rail twice for stock check
+    const card = $('.rm-rail .rm-card .btn-outline-dark'); card.click(); await wait(600);
+    log('cardAdd', 'drawer=' + !!$('.rm-cart-drawer.open') + ' items=' + $$('.rm-cart-drawer-items li').length);
+    // remove all in drawer
+    while ($('.rm-cart-drawer-remove')) { $('.rm-cart-drawer-remove').click(); await wait(150); }
+    log('drawerEmpty', txt('.rm-cart-drawer-empty') + ' headCount=' + txt('#cart-drawer-title'));
+    // backdrop close
+    $('.rm-backdrop').click(); await wait(400); log('backdropClosed', !$('.rm-cart-drawer.open') + ' bodyOverflow=' + D().body.style.overflow);
+    // direct url not found product
+    await nav('/product/does-not-exist-xyz', 2000); log('missingProduct', W().location.pathname + ' text=' + txt('main').slice(0, 60));
+});
+</script>

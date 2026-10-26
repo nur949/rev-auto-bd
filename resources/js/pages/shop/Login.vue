@@ -1,41 +1,43 @@
 <template>
-    <div class="container-tight py-4">
-        <div class="card card-md border-0">
-            <div class="card-body">
-                <h2 class="h2 text-center mb-1">Welcome back</h2>
-                <p class="text-center text-secondary mb-4">Sign in to your RevMart account</p>
-                <form @submit.prevent="submit">
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input v-model="form.email" type="email" class="form-control" :class="{ 'is-invalid': errors.email }" autocomplete="email" required>
-                        <div class="invalid-feedback">{{ errors.email }}</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Password</label>
-                        <input v-model="form.password" type="password" class="form-control" autocomplete="current-password" required>
-                    </div>
-                    <button class="btn btn-primary w-100" :disabled="loading">
-                        <span v-if="loading" class="spinner-border spinner-border-sm me-2"></span>Sign in
-                    </button>
-                </form>
-                <div v-if="isDev" class="alert alert-info small mt-3 mb-0">
-                    <strong>Demo:</strong> admin@revmart.test / password · customer@revmart.test / password
+    <div class="container-xl">
+        <div class="rm-auth">
+            <h1>Sign in</h1>
+            <p class="rm-auth-sub">See your orders, saved items and delivery details.</p>
+
+            <form novalidate @submit.prevent="submit">
+                <div class="mb-3">
+                    <label class="form-label" for="login-email">Email</label>
+                    <input id="login-email" v-model="form.email" type="email" class="form-control" :class="{ 'is-invalid': errors.email }" autocomplete="email" required>
+                    <div class="invalid-feedback">{{ errors.email }}</div>
                 </div>
-            </div>
-        </div>
-        <div class="text-center text-secondary mt-3">
-            Don't have an account? <RouterLink :to="{ name: 'register', query: $route.query }">Create one</RouterLink>
+                <div class="mb-4">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input id="login-password" v-model="form.password" type="password" class="form-control" :class="{ 'is-invalid': errors.password }" autocomplete="current-password" required>
+                    <div class="invalid-feedback">{{ errors.password }}</div>
+                </div>
+                <button class="btn btn-primary w-100" :disabled="loading">
+                    <span v-if="loading" class="spinner-border spinner-border-sm me-2"></span>Sign in
+                </button>
+            </form>
+
+            <p v-if="isDev" class="rm-summary-note mt-3 mb-0">Local demo: admin@revmart.test or customer@revmart.test, password "password".</p>
+
+            <p class="rm-auth-switch">
+                New here? <RouterLink :to="{ name: 'register', query: $route.query }" class="rm-link">Create an account</RouterLink>
+            </p>
         </div>
     </div>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { fieldErrors } from '@/api';
+import { errorMessage, fieldErrors } from '@/api';
 import { useAuthStore } from '@/stores/auth';
+import { useToastStore } from '@/stores/toast';
 
 const auth = useAuthStore();
+const toast = useToastStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -53,8 +55,16 @@ async function submit() {
         router.push(route.query.redirect || (auth.isAdmin ? '/admin' : '/account'));
     } catch (error) {
         errors.value = fieldErrors(error);
+
+        if (!Object.keys(errors.value).length) {
+            toast.error(errorMessage(error));
+        }
     } finally {
         loading.value = false;
     }
 }
+
+onMounted(() => {
+    document.title = 'Sign in - RevMart';
+});
 </script>
