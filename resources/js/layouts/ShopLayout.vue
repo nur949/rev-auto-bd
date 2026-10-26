@@ -1,81 +1,84 @@
 <template>
-    <div class="rm-shop">
-        <div class="rm-topbar d-none d-md-block">
-            <div class="container-xl d-flex justify-content-between py-1">
-                <div class="d-flex gap-3">
-                    <span><i class="ti ti-phone me-1"></i>Hotline: 09610-000000</span>
-                    <span><i class="ti ti-truck-delivery me-1"></i>Free delivery on orders over {{ money(5000) }}</span>
-                </div>
-                <div class="d-flex gap-3">
-                    <RouterLink to="/track-order"><i class="ti ti-map-pin me-1"></i>Track Order</RouterLink>
-                    <RouterLink v-if="auth.isAdmin" to="/admin"><i class="ti ti-layout-dashboard me-1"></i>Admin Panel</RouterLink>
-                </div>
-            </div>
-        </div>
+    <div class="rm-shop" :class="{ 'has-buybar': $route.name === 'product' }">
+        <header class="rm-header">
+            <div class="container-xl">
+                <div class="rm-header-main">
+                    <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></RouterLink>
 
-        <header class="rm-header sticky-top">
-            <div class="container-xl py-2 py-md-3">
-                <div class="row g-2 g-md-4 align-items-center">
-                    <div class="col-auto">
-                        <button class="btn btn-ghost-secondary btn-icon d-md-none" @click="mobileMenu = true" aria-label="Menu">
-                            <i class="ti ti-menu-2 fs-2"></i>
-                        </button>
-                        <RouterLink to="/" class="rm-logo ms-1 ms-md-0"><i class="ti ti-steering-wheel text-primary"></i> Rev<span>Mart</span></RouterLink>
-                    </div>
-                    <div class="col order-last order-md-0 col-12 col-md">
-                        <form class="rm-search input-group" @submit.prevent="search">
-                            <input v-model="query" type="search" class="form-control" placeholder="Search car accessories, perfume, LED lights...">
-                            <button class="btn btn-primary" type="submit"><i class="ti ti-search"></i></button>
-                        </form>
-                    </div>
-                    <div class="col-auto ms-auto d-flex align-items-center gap-4">
-                        <RouterLink to="/wishlist" class="rm-header-action d-none d-md-inline-flex">
-                            <i class="ti ti-heart"></i><span>Wishlist</span>
-                            <span v-if="wishlist.count" class="badge bg-red text-white badge-pill">{{ wishlist.count }}</span>
-                        </RouterLink>
-                        <div v-if="auth.isLoggedIn" class="dropdown">
-                            <button class="rm-header-action" data-bs-toggle="dropdown">
-                                <i class="ti ti-user-circle"></i><span class="d-none d-md-inline">{{ firstName }}</span>
+                    <form class="rm-search" role="search" @submit.prevent="search">
+                        <input v-model="query" type="search" placeholder="Search engine oil, wiper blades, dash cams..." aria-label="Search products">
+                        <button type="submit" aria-label="Search"><i class="ti ti-search"></i></button>
+                    </form>
+
+                    <div class="rm-actions">
+                        <div v-if="auth.isLoggedIn" class="position-relative" @mouseleave="accountOpen = false">
+                            <button class="rm-account" :aria-expanded="accountOpen" @click="accountOpen = !accountOpen">
+                                <span class="rm-account-icon"><i class="ti ti-user"></i></span>
+                                <div class="text-start"><small>Hello</small><strong>{{ firstName }}</strong></div>
                             </button>
-                            <div class="dropdown-menu dropdown-menu-end">
-                                <RouterLink v-if="auth.isAdmin" to="/admin" class="dropdown-item"><i class="ti ti-layout-dashboard me-2"></i>Admin Panel</RouterLink>
-                                <RouterLink to="/account" class="dropdown-item"><i class="ti ti-package me-2"></i>My Orders</RouterLink>
-                                <RouterLink to="/wishlist" class="dropdown-item"><i class="ti ti-heart me-2"></i>Wishlist</RouterLink>
-                                <div class="dropdown-divider"></div>
-                                <button class="dropdown-item text-danger" @click="logout"><i class="ti ti-logout me-2"></i>Logout</button>
+                            <div v-if="accountOpen" class="rm-dropdown" style="left: auto; right: 0" @click="accountOpen = false">
+                                <RouterLink v-if="auth.isAdmin" to="/admin">Admin panel</RouterLink>
+                                <RouterLink to="/account">My orders</RouterLink>
+                                <RouterLink to="/wishlist">Wishlist</RouterLink>
+                                <RouterLink to="/track-order">Track an order</RouterLink>
+                                <a href="#" @click.prevent="logout">Sign out</a>
                             </div>
                         </div>
-                        <RouterLink v-else to="/login" class="rm-header-action">
-                            <i class="ti ti-user"></i><span class="d-none d-md-inline">Sign In</span>
+                        <RouterLink v-else to="/login" class="rm-account">
+                            <span class="rm-account-icon"><i class="ti ti-user"></i></span>
+                            <div><small>Sign in</small><strong>Account</strong></div>
                         </RouterLink>
-                        <RouterLink to="/cart" class="rm-header-action">
-                            <i class="ti ti-shopping-cart"></i><span class="d-none d-md-inline">{{ money(cart.subtotal) }}</span>
-                            <span v-if="cart.count" class="badge bg-primary text-white badge-pill">{{ cart.count }}</span>
+
+                        <RouterLink to="/wishlist" class="rm-count-btn" aria-label="Wishlist">
+                            <i class="ti ti-heart"></i><span v-if="wishlist.count" class="rm-count">{{ wishlist.count }}</span>
+                        </RouterLink>
+                        <RouterLink to="/compare" class="rm-count-btn" aria-label="Compare">
+                            <i class="ti ti-arrows-exchange"></i><span v-if="compare.count" class="rm-count">{{ compare.count }}</span>
+                        </RouterLink>
+                        <RouterLink to="/cart" class="rm-count-btn" aria-label="Cart">
+                            <i class="ti ti-shopping-cart"></i><span v-if="cart.count" class="rm-count">{{ cart.count }}</span>
                         </RouterLink>
                     </div>
                 </div>
+
+                <div class="rm-mobile-head">
+                    <button class="rm-count-btn" aria-label="Open menu" @click="drawer = true"><i class="ti ti-menu-2"></i></button>
+                    <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></RouterLink>
+                    <RouterLink to="/cart" class="rm-count-btn" aria-label="Cart">
+                        <i class="ti ti-shopping-cart"></i><span v-if="cart.count" class="rm-count">{{ cart.count }}</span>
+                    </RouterLink>
+                </div>
+                <form v-if="mobileSearch" class="rm-search rm-mobile-search d-md-none" role="search" @submit.prevent="search">
+                    <input ref="mobileSearchInput" v-model="query" type="search" placeholder="Search products" aria-label="Search products">
+                    <button type="submit" aria-label="Search"><i class="ti ti-search"></i></button>
+                </form>
             </div>
 
-            <nav class="rm-catnav d-none d-md-block" @mouseleave="openCategory = null">
-                <div class="container-xl">
-                    <ul class="nav flex-nowrap rm-catnav-scroll">
-                        <li class="nav-item">
-                            <RouterLink to="/shop" class="nav-link"><i class="ti ti-category me-1"></i>All Products</RouterLink>
-                        </li>
-                        <li v-for="category in catalog.categories" :key="category.id" class="nav-item" @mouseenter="openCategory = category">
-                            <RouterLink :to="`/category/${category.slug}`" class="nav-link">{{ category.name }}</RouterLink>
-                        </li>
-                    </ul>
-                </div>
-                <div v-if="openCategory?.children?.length" class="rm-mega">
-                    <div class="container-xl py-3">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <RouterLink :to="`/category/${openCategory.slug}`" class="fw-bold fs-3" @click="openCategory = null">{{ openCategory.name }}</RouterLink>
+            <nav class="rm-nav" aria-label="Categories" @mouseleave="openMenu = null">
+                <div class="container-xl rm-nav-inner">
+                    <div class="rm-nav-item" @mouseenter="openMenu = 'all'">
+                        <button class="rm-nav-all" :aria-expanded="openMenu === 'all'" @click="openMenu = openMenu === 'all' ? null : 'all'">
+                            <i class="ti ti-menu-2"></i>All categories
+                        </button>
+                        <div v-if="openMenu === 'all'" class="rm-dropdown rm-dropdown-all" @click="openMenu = null">
+                            <RouterLink v-for="category in catalog.categories" :key="category.id" :to="`/category/${category.slug}`">
+                                {{ category.name }}<i v-if="category.children?.length" class="ti ti-chevron-right text-secondary"></i>
+                            </RouterLink>
+                            <RouterLink to="/brands">All brands</RouterLink>
                         </div>
-                        <div class="row row-cols-2 row-cols-md-4 row-cols-lg-5 g-2">
-                            <div v-for="child in openCategory.children" :key="child.id" class="col">
-                                <RouterLink :to="`/category/${child.slug}`" @click="openCategory = null"><i class="ti ti-chevron-right text-primary"></i> {{ child.name }}</RouterLink>
+                    </div>
+
+                    <div class="rm-nav-links">
+                        <div v-for="category in navCategories" :key="category.id" class="rm-nav-item" @mouseenter="openMenu = category.id">
+                            <RouterLink :to="`/category/${category.slug}`" class="rm-nav-link" @click="openMenu = null">
+                                {{ category.name }}<i v-if="category.children?.length" class="ti ti-chevron-down"></i>
+                            </RouterLink>
+                            <div v-if="openMenu === category.id && category.children?.length" class="rm-dropdown" @click="openMenu = null">
+                                <RouterLink v-for="child in category.children" :key="child.id" :to="`/category/${child.slug}`">{{ child.name }}</RouterLink>
                             </div>
+                        </div>
+                        <div class="rm-nav-item">
+                            <RouterLink to="/brands" class="rm-nav-link">Brands</RouterLink>
                         </div>
                     </div>
                 </div>
@@ -86,97 +89,130 @@
             <RouterView :key="$route.path" />
         </main>
 
-        <footer class="rm-footer pt-5 pb-3 mt-4">
+        <footer class="rm-footer">
             <div class="container-xl">
-                <div class="row g-4">
-                    <div class="col-md-4">
-                        <div class="rm-logo text-white mb-2"><i class="ti ti-steering-wheel text-primary"></i> Rev<span>Mart</span></div>
-                        <p>Genuine car accessories, care products, electronics and spare parts delivered all over Bangladesh. Cash on delivery available.</p>
-                        <div class="d-flex gap-2">
-                            <span class="badge bg-primary-lt"><i class="ti ti-cash me-1"></i>Cash on Delivery</span>
-                            <span class="badge bg-primary-lt"><i class="ti ti-truck me-1"></i>Nationwide Delivery</span>
+                <div class="rm-footer-grid">
+                    <div>
+                        <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></RouterLink>
+                        <p class="mb-0" style="max-width: 36ch">Car accessories, care products, lubricants and spare parts, delivered across Bangladesh with cash on delivery.</p>
+                        <div class="rm-contact">
+                            <div><i class="ti ti-phone"></i><div><strong>Call us</strong><a href="tel:09610000000">09610-000000</a></div></div>
+                            <div><i class="ti ti-mail"></i><div><strong>Email</strong><a href="mailto:support@revmart.test">support@revmart.test</a></div></div>
+                            <div><i class="ti ti-map-pin"></i><div><strong>Address</strong>Dhaka, Bangladesh</div></div>
                         </div>
                     </div>
-                    <div class="col-6 col-md-2">
-                        <h4>Shop</h4>
-                        <ul class="list-unstyled">
-                            <li v-for="category in catalog.categories.slice(0, 6)" :key="category.id" class="mb-1">
-                                <RouterLink :to="`/category/${category.slug}`">{{ category.name }}</RouterLink>
-                            </li>
+                    <div>
+                        <h2>Shop</h2>
+                        <ul>
+                            <li v-for="category in catalog.categories.slice(0, 6)" :key="category.id"><RouterLink :to="`/category/${category.slug}`">{{ category.name }}</RouterLink></li>
                         </ul>
                     </div>
-                    <div class="col-6 col-md-2">
-                        <h4>Customer</h4>
-                        <ul class="list-unstyled">
-                            <li class="mb-1"><RouterLink to="/account">My Account</RouterLink></li>
-                            <li class="mb-1"><RouterLink to="/track-order">Track Order</RouterLink></li>
-                            <li class="mb-1"><RouterLink to="/wishlist">Wishlist</RouterLink></li>
-                            <li class="mb-1"><RouterLink to="/cart">Cart</RouterLink></li>
+                    <div>
+                        <h2>Your account</h2>
+                        <ul>
+                            <li><RouterLink to="/account">My orders</RouterLink></li>
+                            <li><RouterLink to="/track-order">Track an order</RouterLink></li>
+                            <li><RouterLink to="/wishlist">Wishlist</RouterLink></li>
+                            <li><RouterLink to="/compare">Compare</RouterLink></li>
+                            <li><RouterLink to="/cart">Cart</RouterLink></li>
                         </ul>
                     </div>
-                    <div class="col-md-4">
-                        <h4>Contact</h4>
-                        <p class="mb-1"><i class="ti ti-map-pin me-1"></i>Dhaka, Bangladesh</p>
-                        <p class="mb-1"><i class="ti ti-phone me-1"></i>09610-000000</p>
-                        <p class="mb-1"><i class="ti ti-mail me-1"></i>support@revmart.test</p>
+                    <div>
+                        <h2>Help</h2>
+                        <ul>
+                            <li><RouterLink to="/shop">All products</RouterLink></li>
+                            <li><RouterLink to="/brands">Brands</RouterLink></li>
+                            <li><RouterLink to="/shop?on_sale=1">On sale</RouterLink></li>
+                        </ul>
                     </div>
                 </div>
-                <hr class="border-secondary opacity-25">
-                <div class="small text-center">© {{ new Date().getFullYear() }} RevMart. Developed by Fara IT Fusion Ltd.</div>
+
+                <div class="rm-footer-bar">
+                    <div>&copy; {{ year }} RevMart. Developed by Fara IT Fusion Ltd.</div>
+                    <div class="rm-pay" aria-label="Payment options">
+                        <span>Cash on delivery</span><span>bKash</span><span>Nagad</span><span>Visa</span><span>Mastercard</span>
+                    </div>
+                </div>
             </div>
         </footer>
 
-        <nav class="rm-mobile-nav d-flex d-md-none">
-            <RouterLink to="/"><i class="ti ti-home"></i>Home</RouterLink>
-            <RouterLink to="/shop"><i class="ti ti-category"></i>Shop</RouterLink>
-            <RouterLink to="/cart"><i class="ti ti-shopping-cart"></i>Cart <span v-if="cart.count" class="badge bg-primary text-white badge-pill position-absolute top-0 start-50 ms-2">{{ cart.count }}</span></RouterLink>
-            <RouterLink to="/wishlist"><i class="ti ti-heart"></i>Wishlist</RouterLink>
+        <nav class="rm-bottom-nav" aria-label="Shortcuts">
+            <RouterLink to="/"><i class="ti ti-building-store"></i>Store</RouterLink>
+            <button @click="openMobileSearch"><i class="ti ti-search"></i>Search</button>
+            <RouterLink to="/wishlist"><i class="ti ti-heart"></i>Wishlist<span v-if="wishlist.count" class="rm-count">{{ wishlist.count }}</span></RouterLink>
             <RouterLink :to="auth.isLoggedIn ? '/account' : '/login'"><i class="ti ti-user"></i>Account</RouterLink>
+            <button @click="drawer = true"><i class="ti ti-category"></i>Categories</button>
         </nav>
 
-        <template v-if="mobileMenu">
-            <div class="offcanvas offcanvas-start show" style="visibility: visible">
-                <div class="offcanvas-header">
-                    <span class="rm-logo fs-2">Rev<span>Mart</span></span>
-                    <button type="button" class="btn-close" @click="mobileMenu = false"></button>
-                </div>
-                <div class="offcanvas-body p-0">
-                    <div class="list-group list-group-flush">
-                        <template v-for="category in catalog.categories" :key="category.id">
-                            <RouterLink :to="`/category/${category.slug}`" class="list-group-item list-group-item-action fw-medium" @click="mobileMenu = false">
-                                {{ category.name }}
-                            </RouterLink>
-                        </template>
-                        <RouterLink to="/track-order" class="list-group-item list-group-item-action" @click="mobileMenu = false"><i class="ti ti-map-pin me-1"></i>Track Order</RouterLink>
-                    </div>
-                </div>
+        <div v-if="drawer" class="rm-backdrop" @click="drawer = false"></div>
+        <aside class="rm-drawer" :class="{ open: drawer }" :aria-hidden="!drawer" aria-label="Menu">
+            <div class="rm-drawer-head">
+                <span class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></span>
+                <button class="rm-icon-btn" aria-label="Close menu" @click="drawer = false"><i class="ti ti-x"></i></button>
             </div>
-            <div class="offcanvas-backdrop fade show" @click="mobileMenu = false"></div>
-        </template>
+            <div class="rm-drawer-body" @click="closeDrawerOnLink">
+                <template v-for="category in catalog.categories" :key="category.id">
+                    <div class="rm-drawer-row">
+                        <RouterLink :to="`/category/${category.slug}`">{{ category.name }}</RouterLink>
+                        <button
+                            v-if="category.children?.length"
+                            :aria-label="`Show ${category.name} sub categories`"
+                            :aria-expanded="drawerOpen === category.id"
+                            @click="drawerOpen = drawerOpen === category.id ? null : category.id"
+                        >
+                            <i class="ti" :class="drawerOpen === category.id ? 'ti-minus' : 'ti-plus'"></i>
+                        </button>
+                    </div>
+                    <div v-if="drawerOpen === category.id" class="rm-drawer-sub">
+                        <RouterLink v-for="child in category.children" :key="child.id" :to="`/category/${child.slug}`">{{ child.name }}</RouterLink>
+                    </div>
+                </template>
+                <div class="rm-drawer-row"><RouterLink to="/brands">Brands</RouterLink></div>
+                <div class="rm-drawer-row"><RouterLink to="/compare">Compare ({{ compare.count }})</RouterLink></div>
+                <div class="rm-drawer-row"><RouterLink to="/track-order">Track an order</RouterLink></div>
+                <div v-if="auth.isAdmin" class="rm-drawer-row"><RouterLink to="/admin">Admin panel</RouterLink></div>
+                <div v-if="auth.isLoggedIn" class="rm-drawer-row"><a href="#" @click.prevent="logout">Sign out</a></div>
+            </div>
+        </aside>
+
+        <QuickView :product="quickProduct" @close="quickProduct = null" />
     </div>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import QuickView from '@/components/QuickView.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useCatalogStore } from '@/stores/catalog';
+import { useCompareStore } from '@/stores/compare';
 import { useWishlistStore } from '@/stores/wishlist';
-import { money } from '@/utils/format';
 
 const auth = useAuthStore();
 const cart = useCartStore();
 const catalog = useCatalogStore();
+const compare = useCompareStore();
 const wishlist = useWishlistStore();
 const route = useRoute();
 const router = useRouter();
 
 const query = ref(route.query.q || '');
-const openCategory = ref(null);
-const mobileMenu = ref(false);
+const openMenu = ref(null);
+const accountOpen = ref(false);
+const drawer = ref(false);
+const drawerOpen = ref(null);
+const mobileSearch = ref(false);
+const mobileSearchInput = ref(null);
+const quickProduct = ref(null);
+const year = new Date().getFullYear();
 
 const firstName = computed(() => auth.user?.name?.split(' ')[0]);
+const navCategories = computed(() => catalog.categories.slice(0, 6));
+
+provide('openQuickView', (product) => {
+    quickProduct.value = product;
+});
 
 catalog.load();
 
@@ -188,11 +224,37 @@ watch(() => route.query.q, (value) => {
     query.value = value || '';
 });
 
+watch(() => route.fullPath, () => {
+    drawer.value = false;
+    openMenu.value = null;
+    quickProduct.value = null;
+});
+
+watch(drawer, (open) => {
+    document.body.style.overflow = open ? 'hidden' : '';
+});
+
 function search() {
+    mobileSearch.value = false;
     router.push({ name: 'shop', query: query.value ? { q: query.value } : {} });
 }
 
+async function openMobileSearch() {
+    mobileSearch.value = !mobileSearch.value;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    await nextTick();
+    mobileSearchInput.value?.focus();
+}
+
+function closeDrawerOnLink(event) {
+    if (event.target.closest('a')) {
+        drawer.value = false;
+    }
+}
+
 async function logout() {
+    accountOpen.value = false;
+    drawer.value = false;
     await auth.logout();
     router.push('/');
 }

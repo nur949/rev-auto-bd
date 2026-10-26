@@ -78,6 +78,7 @@ const meta = ref(null);
 const filters = reactive({
     search: route.query.search || '',
     category_id: route.query.category_id || '',
+    brand_id: route.query.brand_id || '',
     stock: route.query.stock || '',
 });
 

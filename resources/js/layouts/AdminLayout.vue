@@ -73,6 +73,9 @@ const menu = [
     { to: '/admin/orders', icon: 'ti-shopping-bag', label: 'Orders' },
     { to: '/admin/products', icon: 'ti-package', label: 'Products' },
     { to: '/admin/categories', icon: 'ti-category', label: 'Categories' },
+    { to: '/admin/brands', icon: 'ti-tags', label: 'Brands' },
+    { to: '/admin/reviews', icon: 'ti-star', label: 'Reviews' },
+    { to: '/admin/banners', icon: 'ti-photo', label: 'Banners' },
     { to: '/admin/customers', icon: 'ti-users', label: 'Customers' },
 ];
 

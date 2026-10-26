@@ -77,6 +77,14 @@
                         <div class="invalid-feedback">{{ errors.category_id }}</div>
                     </div>
                     <div class="mb-3">
+                        <label class="form-label" for="product-brand">Brand</label>
+                        <select id="product-brand" v-model="form.brand_id" class="form-select" :class="{ 'is-invalid': errors.brand_id }">
+                            <option :value="null">No brand</option>
+                            <option v-for="brand in brands" :key="brand.id" :value="brand.id">{{ brand.name }}</option>
+                        </select>
+                        <div class="invalid-feedback">{{ errors.brand_id }}</div>
+                    </div>
+                    <div class="mb-3">
                         <label class="form-label required">Regular price (৳)</label>
                         <input v-model.number="form.regular_price" type="number" min="1" class="form-control" :class="{ 'is-invalid': errors.regular_price }" required>
                         <div class="invalid-feedback">{{ errors.regular_price }}</div>
@@ -126,6 +134,7 @@ const loading = ref(true);
 const saving = ref(false);
 const errors = ref({});
 const categories = ref([]);
+const brands = ref([]);
 const existingImages = ref([]);
 const removeImages = ref([]);
 const mainFile = ref(null);
@@ -138,6 +147,7 @@ const form = reactive({
     slug: '',
     sku: '',
     category_id: '',
+    brand_id: null,
     regular_price: null,
     sale_price: null,
     stock: 10,
@@ -201,15 +211,16 @@ async function save() {
 }
 
 async function load() {
-    const requests = [api.get('/admin/categories')];
+    const requests = [api.get('/admin/categories'), api.get('/admin/brands')];
 
     if (isEdit.value) {
         requests.push(api.get(`/admin/products/${route.params.id}`));
     }
 
     try {
-        const [categoryResponse, productResponse] = await Promise.all(requests);
+        const [categoryResponse, brandResponse, productResponse] = await Promise.all(requests);
         categories.value = categoryResponse.data.data;
+        brands.value = brandResponse.data.data;
 
         if (productResponse) {
             const product = productResponse.data.data;
