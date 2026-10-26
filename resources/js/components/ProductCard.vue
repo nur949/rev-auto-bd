@@ -27,7 +27,7 @@
             </div>
 
             <div class="rm-card-foot">
-                <button v-if="product.in_stock" class="btn btn-sm btn-outline-dark" @click="addToCart">{{ justAdded ? 'Added' : 'Add to cart' }}</button>
+                <button v-if="product.in_stock" class="btn btn-sm btn-outline-dark" @click="addToCart">Add to cart</button>
                 <button
                     class="rm-compare-toggle"
                     :class="{ active: compare.has(product.id) }"
@@ -42,7 +42,6 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import StarRating from './StarRating.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -62,13 +61,10 @@ const compare = useCompareStore();
 const toast = useToastStore();
 const wishlist = useWishlistStore();
 const router = useRouter();
-const justAdded = ref(false);
 
 function addToCart() {
     cart.add(props.product);
-    toast.success('Added to your cart');
-    justAdded.value = true;
-    setTimeout(() => (justAdded.value = false), 1200);
+    cart.openDrawer();
 }
 
 function toggleCompare() {

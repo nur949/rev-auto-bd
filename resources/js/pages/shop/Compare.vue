@@ -89,13 +89,11 @@ import api from '@/api';
 import StarRating from '@/components/StarRating.vue';
 import { useCartStore } from '@/stores/cart';
 import { useCompareStore } from '@/stores/compare';
-import { useToastStore } from '@/stores/toast';
 import { money, onImageError, placeholder } from '@/utils/format';
 import { safeHtml } from '@/utils/shop';
 
 const cart = useCartStore();
 const compare = useCompareStore();
-const toast = useToastStore();
 const loading = ref(true);
 const products = ref([]);
 
@@ -130,7 +128,7 @@ function clearAll() {
 
 function addToCart(product) {
     cart.add(product);
-    toast.success('Added to your cart');
+    cart.openDrawer();
 }
 
 onMounted(() => {

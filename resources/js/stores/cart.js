@@ -13,6 +13,7 @@ function load() {
 export const useCartStore = defineStore('cart', {
     state: () => ({
         items: load(),
+        drawerOpen: false,
     }),
 
     getters: {
@@ -22,6 +23,14 @@ export const useCartStore = defineStore('cart', {
     },
 
     actions: {
+        openDrawer() {
+            this.drawerOpen = true;
+        },
+
+        closeDrawer() {
+            this.drawerOpen = false;
+        },
+
         add(product, quantity = 1) {
             const existing = this.items.find((item) => item.id === product.id);
             const max = product.stock || 20;

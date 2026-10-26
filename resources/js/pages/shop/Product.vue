@@ -271,7 +271,7 @@ function clampQuantity() {
 function addToCart() {
     clampQuantity();
     cart.add(product.value, quantity.value);
-    toast.success('Added to your cart');
+    cart.openDrawer();
 }
 
 function buyNow() {

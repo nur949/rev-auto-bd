@@ -37,19 +37,19 @@
                         <RouterLink v-if="compare.count" to="/compare" class="rm-action">
                             <i class="ti ti-arrows-exchange"></i><span class="rm-label">Compare ({{ compare.count }})</span>
                         </RouterLink>
-                        <RouterLink to="/cart" class="rm-action" aria-label="Cart">
+                        <button class="rm-action" :aria-label="`Open cart, ${cart.count} items`" @click="cart.openDrawer()">
                             <i class="ti ti-shopping-cart"></i><span v-if="cart.count" class="rm-dot">{{ cart.count }}</span>
                             <span class="rm-label">{{ money(cart.subtotal) }}</span>
-                        </RouterLink>
+                        </button>
                     </div>
                 </div>
 
                 <div class="rm-mobile-head">
                     <button class="rm-action" aria-label="Open menu" @click="drawer = true"><i class="ti ti-menu-2"></i></button>
                     <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></RouterLink>
-                    <RouterLink to="/cart" class="rm-action" aria-label="Cart">
+                    <button class="rm-action" :aria-label="`Open cart, ${cart.count} items`" @click="cart.openDrawer()">
                         <i class="ti ti-shopping-cart"></i><span v-if="cart.count" class="rm-dot">{{ cart.count }}</span>
-                    </RouterLink>
+                    </button>
                 </div>
                 <form v-if="mobileSearch" class="rm-search rm-mobile-search d-md-none" role="search" @submit.prevent="search">
                     <input ref="mobileSearchInput" v-model="query" type="search" placeholder="Search products" aria-label="Search products">
@@ -169,12 +169,15 @@
                 <div v-if="auth.isLoggedIn" class="rm-drawer-row"><a href="#" @click.prevent="logout">Sign out</a></div>
             </div>
         </aside>
+
+        <CartDrawer />
     </div>
 </template>
 
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import CartDrawer from '@/components/CartDrawer.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useCatalogStore } from '@/stores/catalog';
