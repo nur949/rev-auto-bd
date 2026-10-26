@@ -115,17 +115,15 @@
                 </div>
 
                 <div v-else-if="failed" class="rm-empty">
-                    <i class="ti ti-wifi-off"></i>
                     <h2>Products did not load</h2>
                     <p>Check your connection and try again.</p>
-                    <button class="btn btn-primary" @click="loadProducts">Try again</button>
+                    <button class="btn btn-dark" @click="loadProducts">Try again</button>
                 </div>
 
                 <div v-else-if="!products.length" class="rm-empty">
-                    <i class="ti ti-search-off"></i>
                     <h2>Nothing matches these filters</h2>
                     <p>Try removing a filter or searching for something broader.</p>
-                    <button class="btn btn-primary" @click="resetFilters">Clear filters</button>
+                    <button class="btn btn-dark" @click="resetFilters">Clear filters</button>
                 </div>
 
                 <template v-else>

@@ -14,10 +14,9 @@
         <div v-if="loading" class="rm-skeleton" style="height: 420px"></div>
 
         <div v-else-if="!products.length" class="rm-empty">
-            <i class="ti ti-arrows-exchange"></i>
             <h2>Nothing to compare yet</h2>
             <p>Tap the compare icon on up to 4 products to see them side by side.</p>
-            <RouterLink to="/shop" class="btn btn-primary">Browse products</RouterLink>
+            <RouterLink to="/shop" class="btn btn-dark">Browse products</RouterLink>
         </div>
 
         <div v-else class="rm-compare-wrap">

@@ -24,7 +24,6 @@
             <div class="rm-pdp">
                 <div class="min-w-0">
                     <div class="rm-gallery-main">
-                        <span v-if="product.discount_percent" class="rm-badge">-{{ product.discount_percent }}%</span>
                         <img :src="activeImage" :alt="product.name" @error="onImageError">
                     </div>
                     <div v-if="gallery.length > 1" class="rm-thumbs">
@@ -42,7 +41,6 @@
                 </div>
 
                 <div class="min-w-0">
-                    <RouterLink v-if="product.brand" :to="`/brand/${product.brand.slug}`" class="rm-card-brand d-inline-block">{{ product.brand.name }}</RouterLink>
                     <h1>{{ product.name }}</h1>
                     <div class="rm-meta">
                         <span>SKU <strong>{{ product.sku }}</strong></span>
@@ -59,7 +57,7 @@
                         <span class="rm-price">{{ money(product.price) }}</span>
                         <template v-if="product.discount_percent">
                             <span class="rm-was">{{ money(product.regular_price) }}</span>
-                            <span class="rm-save">You save {{ money(product.regular_price - product.price) }}</span>
+                            <span class="rm-off">You save {{ money(product.regular_price - product.price) }}</span>
                         </template>
                     </div>
 
@@ -72,7 +70,7 @@
                             <button aria-label="Increase quantity" @click="quantity = Math.min(maxQuantity, quantity + 1)"><i class="ti ti-plus"></i></button>
                         </div>
                         <button class="btn btn-primary" @click="addToCart"><i class="ti ti-shopping-cart-plus me-1"></i>Add to cart</button>
-                        <button class="btn btn-outline-primary" @click="buyNow">Buy now</button>
+                        <button class="btn btn-outline-dark" @click="buyNow">Buy now</button>
                     </div>
                     <div v-else class="alert alert-warning">This item is out of stock right now. Save it to your wishlist and check back soon.</div>
 
@@ -85,22 +83,23 @@
                         </button>
                     </div>
 
-                    <div class="rm-notes">
-                        <div><i class="ti ti-truck-delivery"></i><span><strong>Delivery:</strong> inside Dhaka {{ money(shippingZones.inside_dhaka.cost) }}, outside Dhaka {{ money(shippingZones.outside_dhaka.cost) }}. Free on orders over {{ money(freeShippingOver) }}.</span></div>
-                        <div><i class="ti ti-cash"></i><span><strong>Cash on delivery:</strong> check the item at your door, then pay the rider.</span></div>
-                    </div>
-
-                    <div class="rm-taxonomy">
-                        <div v-if="product.category">Category: <RouterLink :to="`/category/${product.category.slug}`">{{ product.category.name }}</RouterLink></div>
-                        <div v-if="product.brand">Brand: <RouterLink :to="`/brand/${product.brand.slug}`">{{ product.brand.name }}</RouterLink></div>
-                    </div>
+                    <dl class="rm-facts">
+                        <template v-if="product.brand">
+                            <dt>Brand</dt>
+                            <dd><RouterLink :to="`/brand/${product.brand.slug}`">{{ product.brand.name }}</RouterLink></dd>
+                        </template>
+                        <template v-if="product.category">
+                            <dt>Category</dt>
+                            <dd><RouterLink :to="`/category/${product.category.slug}`">{{ product.category.name }}</RouterLink></dd>
+                        </template>
+                        <dt>Delivery</dt>
+                        <dd>Inside Dhaka {{ money(shippingZones.inside_dhaka.cost) }}, outside Dhaka {{ money(shippingZones.outside_dhaka.cost) }}. Free over {{ money(freeShippingOver) }}.</dd>
+                        <dt>Payment</dt>
+                        <dd>Cash on delivery. We call to confirm first.</dd>
+                        <dt>Questions</dt>
+                        <dd>Not sure it fits your car? Call <a href="tel:09610000000">09610-000000</a>, 10am to 10pm.</dd>
+                    </dl>
                 </div>
-            </div>
-
-            <div class="rm-promises">
-                <div><i class="ti ti-truck-delivery"></i><h3>Fast delivery</h3><p>We call to confirm your order, then deliver in 1-2 days inside Dhaka.</p></div>
-                <div><i class="ti ti-shield-check"></i><h3>Genuine stock</h3><p>Sourced from trusted importers, so what you see is what arrives.</p></div>
-                <div><i class="ti ti-headset"></i><h3>Help when you need it</h3><p>Not sure it fits your car? Call us 10am to 10pm before you order.</p></div>
             </div>
 
             <div id="reviews" class="rm-tabs" role="tablist">
@@ -168,7 +167,7 @@
                     <div class="rm-price">{{ money(product.price) }}</div>
                     <div v-if="product.discount_percent" class="rm-was">{{ money(product.regular_price) }}</div>
                 </div>
-                <button class="btn btn-outline-primary" aria-label="Add to cart" @click="addToCart"><i class="ti ti-shopping-cart-plus"></i></button>
+                <button class="btn btn-outline-dark" @click="addToCart">Add to cart</button>
                 <button class="btn btn-primary" @click="buyNow">Buy now</button>
             </div>
         </template>

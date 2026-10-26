@@ -16,24 +16,31 @@ use Illuminate\Http\JsonResponse;
 class HomeController extends Controller
 {
     /**
+     * Number of category rails on the home page. The rest are reached through the category list.
+     */
+    private const RAILS = 4;
+
+    /**
      * Everything the home page needs in one request.
      */
     public function __invoke(): JsonResponse
     {
         $categories = Category::roots()->where('is_active', true)->get();
+        $sections = collect();
 
-        $sections = $categories->map(function (Category $category) {
-            $products = Product::active()->with('category')
-                ->whereIn('category_id', $category->descendantIds())
-                ->latest('id')
-                ->limit(10)
-                ->get();
+        foreach ($categories as $category) {
+            $ids = $category->descendantIds();
+            $category->setAttribute('products_count', Product::active()->whereIn('category_id', $ids)->count());
 
-            return [
-                'category' => new CategoryResource($category),
-                'products' => ProductResource::collection($products),
-            ];
-        })->filter(fn (array $section) => $section['products']->isNotEmpty())->values();
+            if ($sections->count() < self::RAILS && $category->products_count > 0) {
+                $sections->push([
+                    'category' => new CategoryResource($category),
+                    'products' => ProductResource::collection(
+                        Product::active()->with('category')->whereIn('category_id', $ids)->latest('id')->limit(10)->get()
+                    ),
+                ]);
+            }
+        }
 
         $brands = Brand::listed()
             ->withCount(['products' => fn ($query) => $query->active()])
@@ -43,11 +50,11 @@ class HomeController extends Controller
 
         return response()->json([
             'banners' => BannerResource::collection(Banner::listed()->get()),
-            'categories' => CategoryResource::collection($categories),
+            'categories' => CategoryResource::collection($categories->where('products_count', '>', 0)->values()),
             'deals' => ProductResource::collection(
                 Product::active()->with('category')->whereNotNull('sale_price')
                     ->orderByRaw('(regular_price - sale_price) / regular_price desc')
-                    ->limit(10)->get()
+                    ->limit(8)->get()
             ),
             'sections' => $sections,
             'brands' => BrandResource::collection($brands),

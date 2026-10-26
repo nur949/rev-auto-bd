@@ -1,55 +1,48 @@
 <template>
     <article class="rm-card">
-        <RouterLink :to="`/product/${product.slug}`" class="rm-card-media" :aria-label="product.name">
-            <span v-if="product.discount_percent" class="rm-badge">-{{ product.discount_percent }}%</span>
-            <span v-else-if="!product.in_stock" class="rm-badge muted">Sold out</span>
+        <RouterLink :to="`/product/${product.slug}`" class="rm-card-media" :class="{ 'is-out': !product.in_stock }" :aria-label="product.name">
             <img :src="product.image || placeholder" :alt="product.name" loading="lazy" @error="onImageError">
+            <span v-if="!product.in_stock" class="rm-card-out">Out of stock</span>
         </RouterLink>
-
-        <div class="rm-card-tools">
-            <button
-                class="wish"
-                :class="{ active: wishlist.has(product.id) }"
-                :aria-label="wishlist.has(product.id) ? 'Remove from wishlist' : 'Save to wishlist'"
-                :aria-pressed="wishlist.has(product.id)"
-                @click="toggleWishlist"
-            >
-                <i class="ti" :class="wishlist.has(product.id) ? 'ti-heart-filled' : 'ti-heart'"></i>
-            </button>
-            <button
-                class="secondary"
-                :class="{ active: compare.has(product.id) }"
-                :aria-label="compare.has(product.id) ? 'Remove from compare' : 'Add to compare'"
-                :aria-pressed="compare.has(product.id)"
-                @click="toggleCompare"
-            >
-                <i class="ti ti-arrows-exchange"></i>
-            </button>
-            <button v-if="openQuickView" class="secondary" aria-label="Quick view" @click="openQuickView(product)">
-                <i class="ti ti-eye"></i>
-            </button>
-        </div>
+        <button
+            class="rm-wish"
+            :class="{ active: wishlist.has(product.id) }"
+            :aria-label="wishlist.has(product.id) ? 'Remove from wishlist' : 'Save to wishlist'"
+            :aria-pressed="wishlist.has(product.id)"
+            @click="toggleWishlist"
+        >
+            <i class="ti" :class="wishlist.has(product.id) ? 'ti-heart-filled' : 'ti-heart'"></i>
+        </button>
 
         <div class="rm-card-body">
-            <div v-if="product.brand || product.category_name" class="rm-card-brand">{{ product.brand?.name || product.category_name }}</div>
             <RouterLink :to="`/product/${product.slug}`" class="rm-card-title">{{ product.name }}</RouterLink>
             <StarRating v-if="product.reviews_count" :rating="product.rating" :count="product.reviews_count" />
 
             <div class="rm-price-row">
                 <span class="rm-price">{{ money(product.price) }}</span>
-                <span v-if="product.discount_percent" class="rm-was">{{ money(product.regular_price) }}</span>
+                <template v-if="product.discount_percent">
+                    <span class="rm-was">{{ money(product.regular_price) }}</span>
+                    <span class="rm-off">{{ product.discount_percent }}% off</span>
+                </template>
             </div>
 
-            <button v-if="product.in_stock" class="btn btn-primary btn-sm rm-card-cta" @click="addToCart">
-                <i class="ti me-1" :class="justAdded ? 'ti-check' : 'ti-shopping-cart-plus'"></i>{{ justAdded ? 'Added' : 'Add to cart' }}
-            </button>
-            <button v-else class="btn btn-sm rm-card-cta rm-btn-soldout" disabled>Out of stock</button>
+            <div class="rm-card-foot">
+                <button v-if="product.in_stock" class="btn btn-sm btn-outline-dark" @click="addToCart">{{ justAdded ? 'Added' : 'Add to cart' }}</button>
+                <button
+                    class="rm-compare-toggle"
+                    :class="{ active: compare.has(product.id) }"
+                    :aria-pressed="compare.has(product.id)"
+                    @click="toggleCompare"
+                >
+                    <i class="ti" :class="compare.has(product.id) ? 'ti-square-check' : 'ti-square'"></i>Compare
+                </button>
+            </div>
         </div>
     </article>
 </template>
 
 <script setup>
-import { inject, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import StarRating from './StarRating.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -70,7 +63,6 @@ const toast = useToastStore();
 const wishlist = useWishlistStore();
 const router = useRouter();
 const justAdded = ref(false);
-const openQuickView = inject('openQuickView', null);
 
 function addToCart() {
     cart.add(props.product);
@@ -84,8 +76,6 @@ function toggleCompare() {
 
     if (result === 'full') {
         toast.error('You can compare up to 4 products. Remove one first.');
-    } else {
-        toast.success(result === 'added' ? 'Added to compare' : 'Removed from compare');
     }
 }
 

@@ -1,20 +1,19 @@
 <template>
     <div class="container-xl">
         <template v-if="loading">
-            <div class="rm-skeleton mb-4" style="aspect-ratio: 1440 / 480"></div>
-            <div v-for="row in 2" :key="row" class="rm-section">
-                <div class="rm-skeleton mb-3" style="height: 28px; width: 180px"></div>
-                <div class="rm-rail">
-                    <div v-for="card in 5" :key="card" class="rm-skeleton" style="aspect-ratio: 3 / 4.4"></div>
-                </div>
+            <div class="rm-skeleton mb-4" style="height: 28px; width: 220px"></div>
+            <div class="rm-directory mb-5">
+                <div v-for="n in 8" :key="n" class="py-3"><div class="rm-skeleton" style="height: 40px"></div></div>
+            </div>
+            <div class="rm-rail">
+                <div v-for="n in 5" :key="n" class="rm-skeleton" style="aspect-ratio: 3 / 4.2"></div>
             </div>
         </template>
 
         <div v-else-if="failed" class="rm-empty">
-            <i class="ti ti-wifi-off"></i>
             <h2>We could not load the store</h2>
             <p>Check your connection and try again.</p>
-            <button class="btn btn-primary" @click="load">Try again</button>
+            <button class="btn btn-dark" @click="load">Try again</button>
         </div>
 
         <template v-else>
@@ -36,44 +35,56 @@
                         </picture>
                     </component>
                 </div>
-                <template v-if="data.banners.length > 1">
-                    <button class="rm-hero-nav prev" aria-label="Previous offer" @click="go(active - 1)"><i class="ti ti-chevron-left"></i></button>
-                    <button class="rm-hero-nav next" aria-label="Next offer" @click="go(active + 1)"><i class="ti ti-chevron-right"></i></button>
-                    <div class="rm-hero-dots">
-                        <button
-                            v-for="(banner, index) in data.banners"
-                            :key="banner.id"
-                            :class="{ active: index === active }"
-                            :aria-label="`Show offer ${index + 1}`"
-                            :aria-current="index === active"
-                            @click="go(index)"
-                        ></button>
-                    </div>
-                </template>
-            </section>
-
-            <section v-else class="rm-hero rm-hero-default">
-                <div class="rm-hero-default-copy">
-                    <h1>Everything your car needs, in one place</h1>
-                    <p>Engine oil, filters, cleaning kits, lighting and cabin upgrades. Order today, check it at your door, then pay.</p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <RouterLink to="/shop" class="btn btn-primary">Shop all products</RouterLink>
-                        <RouterLink to="/shop?on_sale=1" class="btn btn-outline-light">See what's on sale</RouterLink>
-                    </div>
-                </div>
-                <div class="rm-hero-default-photo">
-                    <img src="/images/banners/car-interior.jpg" alt="" fetchpriority="high">
+                <div v-if="data.banners.length > 1" class="rm-hero-dots">
+                    <button
+                        v-for="(banner, index) in data.banners"
+                        :key="banner.id"
+                        :class="{ active: index === active }"
+                        :aria-label="`Show offer ${index + 1}`"
+                        :aria-current="index === active"
+                        @click="active = index"
+                    ></button>
                 </div>
             </section>
 
-            <div class="rm-services">
-                <div><i class="ti ti-truck-delivery"></i><div><strong>Delivery across Bangladesh</strong><span>1-2 days inside Dhaka</span></div></div>
-                <div><i class="ti ti-cash"></i><div><strong>Cash on delivery</strong><span>Check it first, then pay</span></div></div>
-                <div><i class="ti ti-shield-check"></i><div><strong>Genuine products</strong><span>From trusted importers only</span></div></div>
-                <div><i class="ti ti-headset"></i><div><strong>Real people on the phone</strong><span>Call us 10am to 10pm</span></div></div>
-            </div>
+            <section class="rm-section">
+                <div class="rm-section-head">
+                    <div>
+                        <h1 class="rm-section-title">Shop by category</h1>
+                        <p class="rm-section-note">{{ totalProducts }} products across {{ data.categories.length }} categories.</p>
+                    </div>
+                    <RouterLink to="/shop" class="rm-link">All products</RouterLink>
+                </div>
+                <div class="rm-directory">
+                    <RouterLink v-for="category in data.categories" :key="category.id" :to="`/category/${category.slug}`">
+                        <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
+                        <span class="min-w-0">
+                            <strong>{{ category.name }}</strong>
+                            <small>{{ category.products_count }} {{ category.products_count === 1 ? 'product' : 'products' }}</small>
+                        </span>
+                    </RouterLink>
+                </div>
+            </section>
 
-            <ProductRail v-if="data.deals.length" title="On sale this week" link="/shop?on_sale=1&sort=discount" :products="data.deals" />
+            <section v-if="data.deals.length" class="rm-section">
+                <div class="rm-section-head">
+                    <h2 class="rm-section-title">Price drops</h2>
+                    <RouterLink :to="{ path: '/shop', query: { on_sale: '1', sort: 'discount' } }" class="rm-link">Everything on sale</RouterLink>
+                </div>
+                <div class="rm-deals">
+                    <div v-for="product in data.deals" :key="product.id" class="rm-deal">
+                        <RouterLink :to="`/product/${product.slug}`" tabindex="-1" aria-hidden="true">
+                            <img :src="product.image || placeholder" alt="" loading="lazy" @error="onImageError">
+                        </RouterLink>
+                        <RouterLink :to="`/product/${product.slug}`" class="rm-deal-name">{{ product.name }}</RouterLink>
+                        <div class="rm-deal-price">
+                            <span class="rm-price">{{ money(product.price) }}</span>
+                            <span class="rm-was">{{ money(product.regular_price) }}</span>
+                            <span class="rm-off ms-1">{{ product.discount_percent }}% off</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <ProductRail
                 v-for="section in data.sections"
@@ -85,11 +96,13 @@
 
             <section v-if="data.brands.length" class="rm-section">
                 <div class="rm-section-head">
-                    <h2 class="rm-section-title">Shop by brand</h2>
-                    <RouterLink to="/brands" class="rm-view-all">All brands</RouterLink>
+                    <h2 class="rm-section-title">Brands we stock</h2>
+                    <RouterLink to="/brands" class="rm-link">All brands</RouterLink>
                 </div>
-                <div class="rm-brands">
-                    <BrandTile v-for="brand in data.brands.slice(0, 18)" :key="brand.id" :brand="brand" />
+                <div class="rm-brand-index">
+                    <RouterLink v-for="brand in data.brands" :key="brand.id" :to="`/brand/${brand.slug}`">
+                        {{ brand.name }}<small>{{ brand.products_count }}</small>
+                    </RouterLink>
                 </div>
             </section>
         </template>
@@ -97,24 +110,21 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '@/api';
-import BrandTile from '@/components/BrandTile.vue';
 import ProductRail from '@/components/ProductRail.vue';
+import { money, onImageError, placeholder } from '@/utils/format';
 
 const router = useRouter();
 const loading = ref(true);
 const failed = ref(false);
-const data = ref({ banners: [], deals: [], sections: [], brands: [] });
+const data = ref({ banners: [], categories: [], deals: [], sections: [], brands: [] });
 const active = ref(0);
 const paused = ref(false);
 let timer = null;
 
-function go(index) {
-    const total = data.value.banners.length;
-    active.value = (index + total) % total;
-}
+const totalProducts = computed(() => data.value.categories.reduce((sum, category) => sum + category.products_count, 0));
 
 function followBanner(event, banner) {
     if (banner.link?.startsWith('/')) {
@@ -130,7 +140,7 @@ async function load() {
     try {
         const response = await api.get('/home');
         data.value = response.data;
-        document.title = 'RevMart - Car accessories and parts in Bangladesh';
+        document.title = 'RevMart - Car accessories and parts, cash on delivery';
     } catch {
         failed.value = true;
     } finally {
@@ -142,8 +152,10 @@ onMounted(async () => {
     await load();
 
     timer = setInterval(() => {
-        if (!paused.value && data.value.banners.length > 1 && !document.hidden) {
-            go(active.value + 1);
+        const total = data.value.banners.length;
+
+        if (!paused.value && total > 1 && !document.hidden) {
+            active.value = (active.value + 1) % total;
         }
     }, 6000);
 });
