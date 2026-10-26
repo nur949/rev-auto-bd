@@ -1,0 +1,117 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class CheckoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function payload(array $items, array $overrides = []): array
+    {
+        return [
+            'customer_name' => 'Rahim Uddin',
+            'phone' => '01712345678',
+            'address' => 'House 1, Road 2, Banani',
+            'city' => 'Dhaka',
+            'shipping_zone' => 'inside_dhaka',
+            'items' => $items,
+            ...$overrides,
+        ];
+    }
+
+    public function test_guest_can_place_order_and_stock_is_reduced(): void
+    {
+        $product = Product::factory()->create(['regular_price' => 1000, 'sale_price' => 800, 'stock' => 5]);
+
+        $response = $this->postJson('/api/v1/orders', $this->payload([
+            ['product_id' => $product->id, 'quantity' => 2],
+        ]));
+
+        $response->assertCreated()
+            ->assertJsonPath('data.subtotal', 1600)
+            ->assertJsonPath('data.shipping_cost', 70)
+            ->assertJsonPath('data.total', 1670)
+            ->assertJsonPath('data.status', 'pending');
+
+        $this->assertSame(3, $product->fresh()->stock);
+        $this->assertDatabaseHas('order_items', ['product_id' => $product->id, 'price' => 800, 'quantity' => 2]);
+    }
+
+    public function test_large_orders_get_free_shipping(): void
+    {
+        $product = Product::factory()->create(['regular_price' => 6000, 'stock' => 5]);
+
+        $this->postJson('/api/v1/orders', $this->payload(
+            [['product_id' => $product->id, 'quantity' => 1]],
+            ['shipping_zone' => 'outside_dhaka'],
+        ))->assertCreated()->assertJsonPath('data.shipping_cost', 0);
+    }
+
+    public function test_order_is_rejected_when_stock_is_insufficient(): void
+    {
+        $product = Product::factory()->create(['stock' => 1]);
+
+        $this->postJson('/api/v1/orders', $this->payload([
+            ['product_id' => $product->id, 'quantity' => 3],
+        ]))->assertUnprocessable()->assertJsonValidationErrors('items');
+
+        $this->assertSame(1, $product->fresh()->stock);
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_invalid_phone_number_is_rejected(): void
+    {
+        $product = Product::factory()->create();
+
+        $this->postJson('/api/v1/orders', $this->payload(
+            [['product_id' => $product->id, 'quantity' => 1]],
+            ['phone' => '12345'],
+        ))->assertUnprocessable()->assertJsonValidationErrors('phone');
+    }
+
+    public function test_signed_in_customer_order_is_linked_to_account(): void
+    {
+        $user = User::factory()->create();
+        $product = Product::factory()->create();
+        Sanctum::actingAs($user);
+
+        $number = $this->postJson('/api/v1/orders', $this->payload([
+            ['product_id' => $product->id, 'quantity' => 1],
+        ]))->assertCreated()->json('data.order_number');
+
+        $this->getJson('/api/v1/account/orders')
+            ->assertOk()
+            ->assertJsonPath('data.0.order_number', $number);
+    }
+
+    public function test_order_can_be_tracked_with_number_and_phone(): void
+    {
+        $order = Order::factory()->create(['phone' => '01811111111']);
+
+        $this->getJson("/api/v1/orders/track?order_number={$order->order_number}&phone=01811111111")
+            ->assertOk()
+            ->assertJsonPath('data.order_number', $order->order_number);
+
+        $this->getJson("/api/v1/orders/track?order_number={$order->order_number}&phone=01900000000")
+            ->assertNotFound();
+    }
+
+    public function test_customer_cannot_view_another_customers_order(): void
+    {
+        $order = Order::factory()->create(['status' => OrderStatus::Pending]);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson("/api/v1/account/orders/{$order->order_number}")->assertNotFound();
+    }
+}
