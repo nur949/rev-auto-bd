@@ -17,7 +17,7 @@
     --rm-radius-sm: 4px;
     --rm-ease: 160ms ease;
 
-    --tblr-font-sans-serif: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --tblr-font-sans-serif: 'Open Sans', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --tblr-primary: var(--rm-accent);
     --tblr-primary-rgb: 217, 72, 15;
     --tblr-link-color: var(--rm-ink);
