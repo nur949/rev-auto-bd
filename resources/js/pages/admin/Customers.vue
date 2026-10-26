@@ -22,7 +22,7 @@
                                 <div>{{ customer.name }}<div class="text-secondary small">{{ customer.email }}</div></div>
                             </div>
                         </td>
-                        <td>{{ customer.phone || '—' }}</td>
+                        <td>{{ customer.phone || '-' }}</td>
                         <td>{{ customer.orders_count }}</td>
                         <td>{{ money(customer.orders_sum_total) }}</td>
                         <td class="text-secondary">{{ date(customer.created_at) }}</td>

@@ -46,6 +46,8 @@ class StoreOrderRequest extends FormRequest
     {
         return [
             'phone.regex' => 'Please enter a valid Bangladeshi mobile number (01XXXXXXXXX).',
+            'items.*.product_id.exists' => 'Some products in your cart are no longer available.',
+            'items.*.product_id.distinct' => 'The same product is in your cart twice.',
         ];
     }
 }

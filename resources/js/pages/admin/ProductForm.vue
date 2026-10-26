@@ -72,7 +72,7 @@
                         <label class="form-label required">Category</label>
                         <select v-model="form.category_id" class="form-select" :class="{ 'is-invalid': errors.category_id }" required>
                             <option value="" disabled>Select category</option>
-                            <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.parent_id ? '— ' : '' }}{{ category.name }}</option>
+                            <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.parent_id ? '- ' : '' }}{{ category.name }}</option>
                         </select>
                         <div class="invalid-feedback">{{ errors.category_id }}</div>
                     </div>

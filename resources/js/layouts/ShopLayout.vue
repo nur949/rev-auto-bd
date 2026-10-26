@@ -140,7 +140,7 @@
         </nav>
 
         <div v-if="drawer" class="rm-backdrop" @click="drawer = false"></div>
-        <aside class="rm-drawer" :class="{ open: drawer }" :aria-hidden="!drawer" aria-label="Menu">
+        <aside class="rm-drawer" :class="{ open: drawer }" :aria-hidden="!drawer" :inert="drawer ? null : ''" aria-label="Menu">
             <div class="rm-drawer-head">
                 <span class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></span>
                 <button class="rm-icon-btn" aria-label="Close menu" @click="drawer = false"><i class="ti ti-x"></i></button>

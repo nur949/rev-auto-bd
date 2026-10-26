@@ -15,7 +15,7 @@
 
         <div v-else-if="!products.length" class="rm-empty">
             <h2>Nothing to compare yet</h2>
-            <p>Tap the compare icon on up to 4 products to see them side by side.</p>
+            <p>Tick "Compare" under up to 4 products to see them side by side.</p>
             <RouterLink to="/shop" class="btn btn-dark">Browse products</RouterLink>
         </div>
 
@@ -37,8 +37,11 @@
                     <tr>
                         <th scope="row">Price</th>
                         <td v-for="product in products" :key="product.id">
-                            <span class="rm-price">{{ money(product.price) }}</span>
-                            <span v-if="product.discount_percent" class="rm-was ms-2">{{ money(product.regular_price) }}</span>
+                            <template v-if="product.has_price">
+                                <span class="rm-price">{{ money(product.price) }}</span>
+                                <span v-if="product.discount_percent" class="rm-was ms-2">{{ money(product.regular_price) }}</span>
+                            </template>
+                            <span v-else class="rm-price-ask">Call for price</span>
                         </td>
                     </tr>
                     <tr>
@@ -73,7 +76,8 @@
                     <tr>
                         <th scope="row"><span class="visually-hidden">Actions</span></th>
                         <td v-for="product in products" :key="product.id">
-                            <button v-if="product.in_stock" class="btn btn-primary btn-sm w-100" @click="addToCart(product)">Add to cart</button>
+                            <button v-if="product.in_stock && product.has_price" class="btn btn-primary btn-sm w-100" @click="addToCart(product)">Add to cart</button>
+                            <a v-else-if="product.in_stock" href="tel:09610000000" class="btn btn-outline-dark btn-sm w-100">Call to order</a>
                             <button v-else class="btn btn-sm w-100 rm-btn-soldout" disabled>Out of stock</button>
                         </td>
                     </tr>

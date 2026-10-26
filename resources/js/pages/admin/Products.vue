@@ -11,7 +11,7 @@
                 <div class="col-md-4">
                     <select v-model="filters.category_id" class="form-select">
                         <option value="">All categories</option>
-                        <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.parent_id ? '— ' : '' }}{{ category.name }}</option>
+                        <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.parent_id ? '- ' : '' }}{{ category.name }}</option>
                     </select>
                 </div>
                 <div class="col-md-2">

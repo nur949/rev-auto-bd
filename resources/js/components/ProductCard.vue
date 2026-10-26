@@ -19,15 +19,19 @@
             <StarRating v-if="product.reviews_count" :rating="product.rating" :count="product.reviews_count" />
 
             <div class="rm-price-row">
-                <span class="rm-price">{{ money(product.price) }}</span>
-                <template v-if="product.discount_percent">
-                    <span class="rm-was">{{ money(product.regular_price) }}</span>
-                    <span class="rm-off">{{ product.discount_percent }}% off</span>
+                <template v-if="product.has_price">
+                    <span class="rm-price">{{ money(product.price) }}</span>
+                    <template v-if="product.discount_percent">
+                        <span class="rm-was">{{ money(product.regular_price) }}</span>
+                        <span class="rm-off">{{ product.discount_percent }}% off</span>
+                    </template>
                 </template>
+                <span v-else class="rm-price-ask">Call for price</span>
             </div>
 
             <div class="rm-card-foot">
-                <button v-if="product.in_stock" class="btn btn-sm btn-outline-dark" @click="addToCart">Add to cart</button>
+                <button v-if="product.in_stock && product.has_price" class="btn btn-sm btn-outline-dark" @click="addToCart">Add to cart</button>
+                <a v-else-if="product.in_stock" href="tel:09610000000" class="btn btn-sm btn-outline-dark">Call to order</a>
                 <button
                     class="rm-compare-toggle"
                     :class="{ active: compare.has(product.id) }"

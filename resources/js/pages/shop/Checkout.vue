@@ -153,7 +153,22 @@ async function placeOrder() {
         cart.clear();
         router.push({ name: 'order-success', params: { number: data.data.order_number } });
     } catch (error) {
-        errors.value = fieldErrors(error);
+        const found = fieldErrors(error);
+        // items.N.* errors point at cart lines that were deleted or hidden since they were added.
+        const stale = Object.keys(found).map((key) => key.match(/^items\.(\d+)\./)?.[1]).filter(Boolean).map(Number);
+
+        if (stale.length) {
+            const gone = stale.map((index) => cart.items[index]).filter(Boolean);
+            gone.forEach((item) => cart.remove(item.id));
+            toast.error(gone.length === 1
+                ? `${gone[0].name} is no longer available, so we removed it from your cart.`
+                : `${gone.length} items are no longer available, so we removed them from your cart.`);
+            errors.value = {};
+
+            return;
+        }
+
+        errors.value = found;
         toast.error(errorMessage(error));
         await nextTick();
         document.querySelector('.rm-checkout .is-invalid')?.focus();

@@ -35,6 +35,7 @@ class ProductResource extends JsonResource
                 : 0,
             'stock' => $this->stock,
             'in_stock' => $this->stock > 0,
+            'has_price' => $this->has_price,
             'rating' => $this->rating,
             'reviews_count' => $this->reviews_count,
             'is_featured' => $this->is_featured,

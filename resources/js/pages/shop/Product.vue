@@ -53,7 +53,11 @@
                         </a>
                     </div>
 
-                    <div class="rm-pdp-price">
+                    <div v-if="!product.has_price" class="rm-pdp-price">
+                        <span class="rm-price-ask">Call for price</span>
+                        <span class="rm-qty-note mb-0">We are updating this price. Call <a href="tel:09610000000">09610-000000</a> and we will quote you.</span>
+                    </div>
+                    <div v-else class="rm-pdp-price">
                         <span class="rm-price">{{ money(product.price) }}</span>
                         <template v-if="product.discount_percent">
                             <span class="rm-was">{{ money(product.regular_price) }}</span>
@@ -63,7 +67,7 @@
 
                     <div v-if="product.short_description" class="rm-short rm-rich-text" v-html="safeHtml(product.short_description)"></div>
 
-                    <div v-if="product.in_stock" class="rm-buy">
+                    <div v-if="product.in_stock && product.has_price" class="rm-buy">
                         <div class="rm-qty">
                             <button aria-label="Decrease quantity" :disabled="quantity <= 1" @click="quantity = Math.max(1, quantity - 1)"><i class="ti ti-minus"></i></button>
                             <input v-model.number="quantity" type="number" min="1" :max="maxQuantity" aria-label="Quantity" @blur="clampQuantity">
@@ -72,11 +76,13 @@
                         <button class="btn btn-primary" @click="addToCart"><i class="ti ti-shopping-cart-plus me-1"></i>Add to cart</button>
                         <button class="btn btn-outline-dark" @click="buyNow">Buy now</button>
                     </div>
-                    <p v-if="product.in_stock && quantity >= maxQuantity" class="rm-qty-note">
+                    <a v-else-if="product.in_stock" href="tel:09610000000" class="btn btn-dark mb-3">Call to order</a>
+                    <div v-else class="alert alert-warning">This item is out of stock right now. Save it to your wishlist and check back soon.</div>
+
+                    <p v-if="product.in_stock && product.has_price && quantity >= maxQuantity" class="rm-qty-note">
                         {{ product.stock === 1 ? 'Only 1 left, so you can order one.' : product.stock <= 20 ? `Only ${product.stock} in stock.` : 'Up to 20 per order. Call us for bulk orders.' }}
                     </p>
                     <p v-if="inCart" class="rm-qty-note">{{ inCart }} already in your cart.</p>
-                    <div v-else class="alert alert-warning">This item is out of stock right now. Save it to your wishlist and check back soon.</div>
 
                     <div class="rm-links">
                         <button class="rm-link-btn" :class="{ active: wishlist.has(product.id) }" :aria-pressed="wishlist.has(product.id)" @click="toggleWishlist">
@@ -122,8 +128,11 @@
             <div v-else class="rm-tab-panel" role="tabpanel">
                 <div class="rm-reviews">
                     <div>
-                        <div class="rm-score">{{ product.reviews_count ? product.rating.toFixed(1) : '-' }}</div>
-                        <StarRating :rating="product.rating" />
+                        <template v-if="product.reviews_count">
+                            <div class="rm-score">{{ product.rating.toFixed(1) }}</div>
+                            <StarRating :rating="product.rating" />
+                        </template>
+                        <div v-else class="fw-semibold">No ratings yet</div>
                         <div class="text-secondary small mt-1">{{ product.reviews_count }} {{ product.reviews_count === 1 ? 'review' : 'reviews' }}</div>
                     </div>
 
@@ -169,7 +178,7 @@
 
             <ProductRail v-if="related.length" title="You may also need" :products="related" />
 
-            <div v-if="product.in_stock" class="rm-buybar d-md-none">
+            <div v-if="product.in_stock && product.has_price" class="rm-buybar d-md-none">
                 <div class="min-w-0 flex-fill">
                     <div class="rm-price">{{ money(product.price) }}</div>
                     <div v-if="product.discount_percent" class="rm-was">{{ money(product.regular_price) }}</div>
@@ -293,7 +302,9 @@ function addToCart() {
     const added = cart.add(product.value, quantity.value);
 
     if (!added) {
-        toast.error(`Your cart already has all ${maxQuantity.value} we can send.`);
+        toast.error(maxQuantity.value === 1
+            ? 'This one is already in your cart, and it is the last one we have.'
+            : `Your cart already has all ${maxQuantity.value} we can send.`);
 
         return;
     }

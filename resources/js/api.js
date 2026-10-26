@@ -20,9 +20,16 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401 && localStorage.getItem(TOKEN_KEY)) {
+        if (error.response?.status === 401) {
             localStorage.removeItem(TOKEN_KEY);
-            window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
+
+            // The start-up session check fails quietly and leaves the visitor where they are.
+            // Any other 401 comes from a page that needs a signed-in user.
+            const isSessionCheck = error.config?.url === '/auth/me';
+
+            if (!isSessionCheck && !window.location.pathname.startsWith('/login')) {
+                window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
+            }
         }
 
         return Promise.reject(error);

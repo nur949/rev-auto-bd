@@ -21,6 +21,11 @@ class Product extends Model
     use HasFactory;
 
     /**
+     * Price used by imported products that have no real price yet.
+     */
+    public const PLACEHOLDER_PRICE = 1;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -91,6 +96,17 @@ class Product extends Model
     protected function price(): Attribute
     {
         return Attribute::get(fn (): int => $this->sale_price ?: $this->regular_price);
+    }
+
+    /**
+     * Imported products without a known price were stored at ৳1. They stay listed but cannot be ordered
+     * until the admin sets a real price.
+     *
+     * @return Attribute<bool, never>
+     */
+    protected function hasPrice(): Attribute
+    {
+        return Attribute::get(fn (): bool => $this->regular_price > self::PLACEHOLDER_PRICE);
     }
 
     /**

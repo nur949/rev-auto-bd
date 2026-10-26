@@ -8,6 +8,7 @@
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
         :aria-hidden="!cart.drawerOpen"
+        :inert="cart.drawerOpen ? null : ''"
         tabindex="-1"
         @keydown.esc="cart.closeDrawer()"
     >

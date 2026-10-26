@@ -114,4 +114,23 @@ class CheckoutTest extends TestCase
 
         $this->getJson("/api/v1/account/orders/{$order->order_number}")->assertNotFound();
     }
+
+    public function test_products_without_a_real_price_cannot_be_ordered(): void
+    {
+        $product = Product::factory()->create(['regular_price' => Product::PLACEHOLDER_PRICE, 'stock' => 5]);
+
+        $this->postJson('/api/v1/orders', $this->payload([
+            ['product_id' => $product->id, 'quantity' => 1],
+        ]))->assertUnprocessable()->assertJsonValidationErrors('items');
+
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_removed_products_get_a_plain_message(): void
+    {
+        $this->postJson('/api/v1/orders', $this->payload([
+            ['product_id' => 999999, 'quantity' => 1],
+        ]))->assertUnprocessable()
+            ->assertJsonPath('errors', ['items.0.product_id' => ['Some products in your cart are no longer available.']]);
+    }
 }

@@ -57,7 +57,7 @@
                         <div class="col-8">
                             <label class="form-label">Parent</label>
                             <select v-model="editing.parent_id" class="form-select" :class="{ 'is-invalid': errors.parent_id }">
-                                <option :value="null">— None (top level) —</option>
+                                <option :value="null">None (top level)</option>
                                 <option v-for="category in roots" :key="category.id" :value="category.id" :disabled="category.id === editing.id">{{ category.name }}</option>
                             </select>
                             <div class="invalid-feedback">{{ errors.parent_id }}</div>

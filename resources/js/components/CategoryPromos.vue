@@ -20,12 +20,13 @@
 
             <RouterLink v-else :to="`/product/${highlight.slug}`" class="rm-promo rm-promo-dark" @click="rememberProduct(highlight)">
                 <div class="rm-promo-copy">
-                    <span class="rm-promo-tag">{{ highlight.discount_percent ? `${highlight.discount_percent}% off` : `New in ${category.name}` }}</span>
                     <h3>{{ highlight.name }}</h3>
-                    <p>
+                    <p v-if="highlight.has_price">
                         <strong>{{ money(highlight.price) }}</strong>
                         <s v-if="highlight.discount_percent">{{ money(highlight.regular_price) }}</s>
+                        <span v-if="highlight.discount_percent" class="rm-promo-off">{{ highlight.discount_percent }}% off</span>
                     </p>
+                    <p v-else><strong>Call for price</strong></p>
                 </div>
                 <div class="rm-promo-product">
                     <img :src="highlight.image || placeholder" alt="" loading="lazy" @error="onImageError">

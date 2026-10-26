@@ -36,6 +36,12 @@ class OrderController extends Controller
             }
 
             foreach ($products as $product) {
+                if (! $product->has_price) {
+                    throw ValidationException::withMessages([
+                        'items' => "\"{$product->name}\" has no price yet. Please call us to order it.",
+                    ]);
+                }
+
                 if ($product->stock < $quantities[$product->id]) {
                     throw ValidationException::withMessages([
                         'items' => "Only {$product->stock} left of \"{$product->name}\".",

@@ -10,7 +10,7 @@
             <h1>{{ heading }}</h1>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-3 g-lg-4">
             <aside class="col-lg-3">
                 <div v-if="showFilters" class="rm-backdrop d-lg-none" @click="showFilters = false"></div>
                 <div class="rm-sheet" :class="{ open: showFilters }" aria-label="Filters">
@@ -185,7 +185,7 @@ const resultText = computed(() => {
         return loading.value ? 'Loading products' : 'No products';
     }
 
-    return `Showing ${meta.value.from}-${meta.value.to} of ${meta.value.total} products`;
+    return `Showing ${meta.value.from}-${meta.value.to} of ${meta.value.total} ${meta.value.total === 1 ? 'product' : 'products'}`;
 });
 
 const activeChips = computed(() => {

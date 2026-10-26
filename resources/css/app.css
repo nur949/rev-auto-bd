@@ -382,7 +382,7 @@ a { text-underline-offset: 2px; }
     .rm-hero-copy p { font-size: .9rem; margin-bottom: 1rem; }
     .rm-hero-dots { left: 1.25rem; bottom: 1.4rem; }
     .rm-hero-nav { display: none; }
-    .rm-section-tools .rm-icon-btn { width: 36px; height: 36px; }
+    .rm-section-tools .rm-icon-btn { width: 44px; height: 44px; }
     .rm-hero { margin-bottom: 1.5rem; }
     .rm-hero-slide { aspect-ratio: 4 / 3; }
     .rm-footer-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-top: 2rem; }
@@ -452,7 +452,6 @@ a { text-underline-offset: 2px; }
 .rm-promo-dark p { margin: 0; }
 .rm-promo-dark strong { color: #fff; font-size: 1.15rem; margin-right: .4rem; }
 .rm-promo-dark s { font-size: .82rem; }
-.rm-promo-tag { font-size: .78rem; font-weight: 700; color: #ffb38a; margin-bottom: .35rem; }
 .rm-promo-product { padding: .9rem .9rem .9rem 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .rm-promo-product img { width: 100%; height: 100%; min-height: 0; object-fit: contain; background: #fff; padding: .6rem; border-radius: var(--rm-radius-sm); transition: transform 300ms ease; }
 .rm-promo-dark:hover .rm-promo-product img { transform: scale(1.04); }
@@ -575,4 +574,26 @@ a { text-underline-offset: 2px; }
     .rm-track .btn { width: 100%; }
     .rm-order { padding: 1rem; }
     .rm-order-foot { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+}
+
+/* ---------- QC fixes ---------- */
+/* Tabler paints a faint gradient on solid buttons; the store uses flat colour only. */
+.btn { background-image: none !important; }
+
+.rm-price-ask { font-weight: 700; font-size: 1rem; color: var(--rm-ink); }
+.rm-pdp-price .rm-price-ask { font-size: 1.5rem; }
+.rm-promo-off { font-size: .8rem; font-weight: 700; color: #ffb38a; margin-left: .4rem; }
+
+/* Hero dots stay thin bars but get a finger-sized hit area. */
+.rm-hero-dots button { position: relative; }
+.rm-hero-dots button::after { content: ''; position: absolute; inset: -20px -4px; }
+
+@media (max-width: 767px) {
+    .rm-card-foot .btn, .rm-compare-toggle, .rm-link-btn { min-height: 44px; }
+    .rm-wish { width: 44px; height: 44px; top: 0; right: 0; }
+    .rm-check { min-height: 44px; }
+    .rm-tree a { min-height: 44px; }
+    .rm-tree-toggle { width: 44px; height: 44px; }
+    .pagination .page-link { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+    .rm-qty-sm button { width: 44px; height: 44px; }
 }
