@@ -122,7 +122,7 @@
                     </div>
                 </div>
                 <hr class="border-secondary opacity-25">
-                <div class="small text-center">© {{ new Date().getFullYear() }} RevMart. Demo store built with Laravel, Vue &amp; Tabler.</div>
+                <div class="small text-center">© {{ new Date().getFullYear() }} RevMart. Developed by Fara IT Fusion Ltd.</div>
             </div>
         </footer>
 
