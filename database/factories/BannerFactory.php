@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\BannerPlacement;
 use App\Models\Banner;
+use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,6 +20,8 @@ class BannerFactory extends Factory
     public function definition(): array
     {
         return [
+            'placement' => BannerPlacement::Hero,
+            'category_id' => null,
             'title' => fake()->sentence(4),
             'image' => 'images/placeholder.jpg',
             'mobile_image' => null,
@@ -25,5 +29,16 @@ class BannerFactory extends Factory
             'sort_order' => 0,
             'is_active' => true,
         ];
+    }
+
+    /**
+     * Small promo shown next to a category rail on the home page.
+     */
+    public function forCategory(?Category $category = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'placement' => BannerPlacement::Category,
+            'category_id' => $category?->id ?? Category::factory(),
+        ]);
     }
 }

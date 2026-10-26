@@ -2,7 +2,7 @@
     <div class="page-header mb-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
         <div>
             <h2 class="page-title">Home banners</h2>
-            <div class="text-secondary small">Shown as a slider at the top of the home page. With no active banner, the store shows its default hero.</div>
+            <div class="text-secondary small">Slider banners run across the top of the home page. Category promos sit above that category's products, two at most. Empty spots fall back to the store's own slides and promos.</div>
         </div>
         <button class="btn btn-primary" @click="openForm()"><i class="ti ti-plus me-1"></i>Add banner</button>
     </div>
@@ -10,10 +10,10 @@
     <div class="card">
         <div class="table-responsive">
             <table class="table table-vcenter card-table">
-                <thead><tr><th>Banner</th><th>Link</th><th class="text-end">Order</th><th>Status</th><th class="w-1"></th></tr></thead>
+                <thead><tr><th>Banner</th><th>Shows in</th><th>Link</th><th class="text-end">Order</th><th>Status</th><th class="w-1"></th></tr></thead>
                 <tbody>
-                    <tr v-if="loading"><td colspan="5" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
-                    <tr v-else-if="!banners.length"><td colspan="5" class="text-center text-secondary py-4">No banners yet. Add one at 1440 x 480 px for the best fit.</td></tr>
+                    <tr v-if="loading"><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
+                    <tr v-else-if="!banners.length"><td colspan="6" class="text-center text-secondary py-4">No banners yet. The home page uses its built-in slides and promos until you add some.</td></tr>
                     <tr v-for="banner in banners" :key="banner.id">
                         <td>
                             <div class="d-flex align-items-center gap-3">
@@ -24,6 +24,7 @@
                                 </div>
                             </div>
                         </td>
+                        <td class="small text-nowrap">{{ banner.placement === 'category' ? `Promo: ${banner.category_name || 'deleted category'}` : 'Home slider' }}</td>
                         <td class="text-secondary small text-break">{{ banner.link || '-' }}</td>
                         <td class="text-end">{{ banner.sort_order }}</td>
                         <td><span class="badge" :class="banner.is_active ? 'bg-green-lt' : 'bg-secondary-lt'">{{ banner.is_active ? 'Active' : 'Hidden' }}</span></td>
@@ -45,6 +46,24 @@
                     <button type="button" class="btn-close" aria-label="Close" @click="editing = null"></button>
                 </div>
                 <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label required" for="banner-placement">Shows in</label>
+                            <select id="banner-placement" v-model="editing.placement" class="form-select" :class="{ 'is-invalid': errors.placement }">
+                                <option value="hero">Home slider (large)</option>
+                                <option value="category">Category promo (small)</option>
+                            </select>
+                            <div class="invalid-feedback">{{ errors.placement }}</div>
+                        </div>
+                        <div v-if="editing.placement === 'category'" class="col-sm-6">
+                            <label class="form-label required" for="banner-category">Category</label>
+                            <select id="banner-category" v-model="editing.category_id" class="form-select" :class="{ 'is-invalid': errors.category_id }" required>
+                                <option :value="null" disabled>Pick a category</option>
+                                <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
+                            </select>
+                            <div class="invalid-feedback">{{ errors.category_id }}</div>
+                        </div>
+                    </div>
                     <div class="mb-3">
                         <label class="form-label required" for="banner-title">Title</label>
                         <input id="banner-title" v-model="editing.title" class="form-control" :class="{ 'is-invalid': errors.title }" required maxlength="160">
@@ -66,7 +85,7 @@
                         <div class="col-md-7">
                             <label class="form-label" :class="{ required: !editing.id }" for="banner-image">Desktop image</label>
                             <input id="banner-image" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" :class="{ 'is-invalid': errors.image }" :required="!editing.id" @change="imageFile = $event.target.files[0]">
-                            <div class="form-hint">At least 1200 px wide, 1440 x 480 recommended. Max 4 MB.</div>
+                            <div class="form-hint">{{ editing.placement === 'category' ? 'At least 600 px wide, 900 x 360 recommended.' : 'At least 1200 px wide, 1440 x 480 recommended.' }} Max 4 MB.</div>
                             <div class="invalid-feedback">{{ errors.image }}</div>
                             <img v-if="editing.image" :src="editing.image" class="admin-banner-thumb mt-2" alt="Current desktop image">
                         </div>
@@ -105,6 +124,7 @@ const toast = useToastStore();
 const loading = ref(true);
 const saving = ref(false);
 const banners = ref([]);
+const categories = ref([]);
 const editing = ref(null);
 const imageFile = ref(null);
 const mobileFile = ref(null);
@@ -112,8 +132,10 @@ const errors = ref({});
 
 async function load() {
     try {
-        const { data } = await api.get('/admin/banners');
-        banners.value = data.data;
+        const [bannerResponse, categoryResponse] = await Promise.all([api.get('/admin/banners'), api.get('/admin/categories')]);
+        banners.value = bannerResponse.data.data;
+        // Promos only show above top level category rails, so sub categories are left out.
+        categories.value = categoryResponse.data.data.filter((category) => !category.parent_id);
     } finally {
         loading.value = false;
     }
@@ -125,7 +147,7 @@ function openForm(banner = null) {
     mobileFile.value = null;
     editing.value = banner
         ? { ...banner, remove_mobile_image: false }
-        : { id: null, title: '', link: '', sort_order: banners.value.length, is_active: true, image: null, mobile_image: null, remove_mobile_image: false };
+        : { id: null, placement: 'hero', category_id: null, title: '', link: '', sort_order: banners.value.length, is_active: true, image: null, mobile_image: null, remove_mobile_image: false };
 }
 
 async function save() {
@@ -133,6 +155,8 @@ async function save() {
     errors.value = {};
 
     const body = new FormData();
+    body.append('placement', editing.value.placement);
+    body.append('category_id', editing.value.placement === 'category' ? editing.value.category_id ?? '' : '');
     body.append('title', editing.value.title);
     body.append('link', editing.value.link || '');
     body.append('sort_order', editing.value.sort_order ?? 0);

@@ -123,12 +123,14 @@ class BrandApiTest extends TestCase
         Sanctum::actingAs(User::factory()->admin()->create());
 
         $this->postJson('/api/v1/admin/banners', [
+            'placement' => 'hero',
             'title' => 'Monsoon care',
             'link' => 'javascript:alert(1)',
             'image' => UploadedFile::fake()->image('small.jpg', 800, 300),
         ])->assertUnprocessable()->assertJsonValidationErrors(['link', 'image']);
 
         $this->postJson('/api/v1/admin/banners', [
+            'placement' => 'hero',
             'title' => 'Monsoon care',
             'link' => '/category/rainy-day-essentials',
             'image' => UploadedFile::fake()->image('wide.jpg', 1600, 500),

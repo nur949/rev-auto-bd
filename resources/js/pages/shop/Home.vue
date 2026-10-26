@@ -113,7 +113,11 @@
                 :title="section.category.name"
                 :link="`/category/${section.category.slug}`"
                 :products="section.products"
-            />
+            >
+                <template #before>
+                    <CategoryPromos :category="section.category" :promos="section.promos" :highlight="section.highlight" />
+                </template>
+            </ProductRail>
 
             <section v-if="data.brands.length" class="rm-section">
                 <div class="rm-section-head">
@@ -134,6 +138,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '@/api';
+import CategoryPromos from '@/components/CategoryPromos.vue';
 import ProductRail from '@/components/ProductRail.vue';
 import { money, onImageError, placeholder } from '@/utils/format';
 

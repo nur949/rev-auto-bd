@@ -4,6 +4,7 @@
             <h2 class="rm-section-title">{{ title }}</h2>
             <RouterLink v-if="link" :to="link" class="rm-link">{{ linkText }}</RouterLink>
         </div>
+        <slot name="before" />
         <div class="rm-rail">
             <ProductCard v-for="product in products" :key="product.id" :product="product" />
         </div>

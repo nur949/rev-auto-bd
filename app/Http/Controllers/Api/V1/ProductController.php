@@ -71,7 +71,7 @@ class ProductController extends Controller
             'price_asc' => $query->orderByPrice('asc'),
             'price_desc' => $query->orderByPrice('desc'),
             'name' => $query->orderBy('name'),
-            'discount' => $query->orderByRaw('(regular_price - COALESCE(sale_price, regular_price)) / regular_price desc'),
+            'discount' => $query->orderByRaw('(regular_price - COALESCE(sale_price, regular_price)) * 1.0 / regular_price desc'),
             'rating' => $query->orderByDesc('rating')->orderByDesc('reviews_count'),
             default => $query->latest('id'),
         };

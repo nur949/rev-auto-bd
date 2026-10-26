@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Admin;
 
+use App\Enums\BannerPlacement;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveBannerRequest;
 use App\Http\Resources\BannerResource;
@@ -18,7 +19,9 @@ class BannerController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return BannerResource::collection(Banner::orderBy('sort_order')->orderBy('id')->get());
+        return BannerResource::collection(
+            Banner::with('category:id,name')->orderBy('placement')->orderBy('sort_order')->orderBy('id')->get()
+        );
     }
 
     /**
@@ -75,6 +78,10 @@ class BannerController extends Controller
     {
         $data = $request->safe()->except(['image', 'mobile_image', 'remove_mobile_image']);
         $data['sort_order'] = $data['sort_order'] ?? 0;
+
+        if ($data['placement'] === BannerPlacement::Hero->value) {
+            $data['category_id'] = null;
+        }
         $data['is_active'] = $request->boolean('is_active', true);
 
         foreach (['image', 'mobile_image'] as $field) {

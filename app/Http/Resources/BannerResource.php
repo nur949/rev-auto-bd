@@ -20,6 +20,9 @@ class BannerResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'placement' => $this->placement,
+            'category_id' => $this->category_id,
+            'category_name' => $this->whenLoaded('category', fn () => $this->category?->name),
             'title' => $this->title,
             'image' => ProductResource::url($this->image),
             'mobile_image' => ProductResource::url($this->mobile_image),
