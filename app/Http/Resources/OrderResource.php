@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\ShippingZone;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -27,6 +28,7 @@ class OrderResource extends JsonResource
             'address' => $this->address,
             'city' => $this->city,
             'shipping_zone' => $this->shipping_zone,
+            'shipping_zone_label' => ShippingZone::tryFrom($this->shipping_zone)?->label(),
             'note' => $this->note,
             'subtotal' => $this->subtotal,
             'shipping_cost' => $this->shipping_cost,

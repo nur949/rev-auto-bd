@@ -18,7 +18,7 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $isDetail = $request->routeIs('api.v1.products.show', 'api.v1.products.compare', 'api.v1.admin.products.show', 'api.v1.admin.products.store', 'api.v1.admin.products.update');
+        $isDetail = $request->routeIs('api.v1.products.show', 'api.v1.admin.products.show', 'api.v1.admin.products.store', 'api.v1.admin.products.update');
 
         return [
             'id' => $this->id,

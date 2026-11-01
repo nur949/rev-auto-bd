@@ -11,8 +11,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('categories/{category:slug}', [V1\CategoryController::class, 'show'])->name('categories.show');
     Route::get('brands', [V1\BrandController::class, 'index'])->name('brands.index');
     Route::get('brands/{brand:slug}', [V1\BrandController::class, 'show'])->name('brands.show');
+    Route::get('search/suggest', [V1\SearchController::class, 'suggest'])->middleware('throttle:120,1')->name('search.suggest');
+    Route::get('search/popular', [V1\SearchController::class, 'popular'])->name('search.popular');
     Route::get('products', [V1\ProductController::class, 'index'])->name('products.index');
-    Route::get('products/compare', [V1\ProductController::class, 'compare'])->name('products.compare');
     Route::get('products/{product:slug}', [V1\ProductController::class, 'show'])->name('products.show');
     Route::get('products/{product:slug}/reviews', [V1\ReviewController::class, 'index'])->name('products.reviews.index');
 

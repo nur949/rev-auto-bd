@@ -16,7 +16,6 @@ class ProductSeeder extends Seeder
     {
         $catalog = json_decode(File::get(database_path('seeders/data/catalog.json')), true);
         $categoryIds = Category::pluck('id', 'slug');
-        $toJpg = fn (?string $path) => $path ? preg_replace('/\.\w+$/', '.jpg', $path) : null;
 
         foreach ($catalog['products'] as $index => $item) {
             $product = Product::updateOrCreate(['slug' => $item['slug']], [
@@ -28,7 +27,7 @@ class ProductSeeder extends Seeder
                 'stock' => $item['stock'],
                 'short_description' => $item['short_description'],
                 'description' => $item['description'],
-                'image' => $toJpg($item['image']),
+                'image' => $item['image'],
                 'is_featured' => $index % 5 === 0,
                 'is_active' => true,
             ]);
@@ -36,7 +35,7 @@ class ProductSeeder extends Seeder
             $product->images()->delete();
 
             foreach ($item['gallery'] as $position => $path) {
-                $product->images()->create(['path' => $toJpg($path), 'sort_order' => $position]);
+                $product->images()->create(['path' => $path,'sort_order' => $position]);
             }
         }
     }

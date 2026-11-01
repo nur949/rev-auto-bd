@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\OrderStatus;
+use App\Enums\ShippingZone;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
 use App\Http\Resources\OrderResource;
@@ -50,14 +51,16 @@ class OrderController extends Controller
             }
 
             $subtotal = $products->sum(fn (Product $product) => $product->price * $quantities[$product->id]);
-            $shipping = $subtotal >= config('shop.free_shipping_over')
-                ? 0
-                : config("shop.shipping.{$data['shipping_zone']}.cost");
+            // The charge follows the district on the server; the client never chooses its own zone.
+            $zone = ShippingZone::forDistrict($data['district']);
+            $shipping = $subtotal >= config('shop.free_shipping_over') ? 0 : $zone->cost();
 
             $order = Order::create([
-                ...collect($data)->except('items')->all(),
+                ...collect($data)->except(['items', 'district'])->all(),
+                'city' => $data['district'],
+                'shipping_zone' => $zone->value,
                 'user_id' => $request->user('sanctum')?->id,
-                'order_number' => 'RM'.now()->format('ymd').strtoupper(Str::random(5)),
+                'order_number' => 'RAB'.now()->format('ymd').strtoupper(Str::random(5)),
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shipping,
                 'total' => $subtotal + $shipping,

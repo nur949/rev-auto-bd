@@ -58,26 +58,6 @@ class BrandApiTest extends TestCase
             ->assertJsonPath('data.0.id', $sale->id);
     }
 
-    public function test_compare_returns_requested_products_in_order(): void
-    {
-        $first = Product::factory()->create();
-        $second = Product::factory()->create();
-        $hidden = Product::factory()->create(['is_active' => false]);
-
-        $this->getJson("/api/v1/products/compare?ids[]={$second->id}&ids[]={$first->id}&ids[]={$hidden->id}")
-            ->assertOk()
-            ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.id', $second->id)
-            ->assertJsonStructure(['data' => [['short_description', 'brand_id', 'rating']]]);
-    }
-
-    public function test_compare_is_limited_to_four_products(): void
-    {
-        $this->getJson('/api/v1/products/compare?ids[]=1&ids[]=2&ids[]=3&ids[]=4&ids[]=5')
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('ids');
-    }
-
     public function test_home_includes_active_banners_and_brands_with_products(): void
     {
         Banner::factory()->create(['sort_order' => 2, 'title' => 'Second']);

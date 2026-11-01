@@ -23,8 +23,7 @@ class CheckoutTest extends TestCase
             'customer_name' => 'Rahim Uddin',
             'phone' => '01712345678',
             'address' => 'House 1, Road 2, Banani',
-            'city' => 'Dhaka',
-            'shipping_zone' => 'inside_dhaka',
+            'district' => 'Dhaka',
             'items' => $items,
             ...$overrides,
         ];
@@ -40,8 +39,8 @@ class CheckoutTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonPath('data.subtotal', 1600)
-            ->assertJsonPath('data.shipping_cost', 70)
-            ->assertJsonPath('data.total', 1670)
+            ->assertJsonPath('data.shipping_cost', 80)
+            ->assertJsonPath('data.total', 1680)
             ->assertJsonPath('data.status', 'pending');
 
         $this->assertSame(3, $product->fresh()->stock);
@@ -54,7 +53,7 @@ class CheckoutTest extends TestCase
 
         $this->postJson('/api/v1/orders', $this->payload(
             [['product_id' => $product->id, 'quantity' => 1]],
-            ['shipping_zone' => 'outside_dhaka'],
+            ['district' => 'Sylhet'],
         ))->assertCreated()->assertJsonPath('data.shipping_cost', 0);
     }
 
@@ -132,5 +131,17 @@ class CheckoutTest extends TestCase
             ['product_id' => 999999, 'quantity' => 1],
         ]))->assertUnprocessable()
             ->assertJsonPath('errors', ['items.0.product_id' => ['Some products in your cart are no longer available.']]);
+    }
+
+    public function test_delivery_charge_follows_the_district(): void
+    {
+        $product = Product::factory()->create(['regular_price' => 1000, 'stock' => 5]);
+
+        $this->postJson('/api/v1/orders', $this->payload(
+            [['product_id' => $product->id, 'quantity' => 1]],
+            ['district' => 'Gazipur'],
+        ))->assertCreated()
+            ->assertJsonPath('data.shipping_cost', 100)
+            ->assertJsonPath('data.shipping_zone', 'nearby_dhaka');
     }
 }

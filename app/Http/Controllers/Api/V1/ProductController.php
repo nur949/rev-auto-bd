@@ -43,8 +43,7 @@ class ProductController extends Controller
         }
 
         if (! empty($validated['search'])) {
-            $term = '%'.$validated['search'].'%';
-            $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('sku', 'like', $term));
+            $query->search($validated['search']);
         }
 
         if (isset($validated['min_price'])) {
@@ -77,26 +76,6 @@ class ProductController extends Controller
         };
 
         return ProductResource::collection($query->paginate($validated['per_page'] ?? 20)->withQueryString());
-    }
-
-    /**
-     * Up to four products for the compare table, in the requested order.
-     */
-    public function compare(Request $request): AnonymousResourceCollection
-    {
-        $validated = $request->validate([
-            'ids' => ['required', 'array', 'max:4'],
-            'ids.*' => ['integer'],
-        ]);
-
-        $products = Product::active()
-            ->with(['category', 'brand'])
-            ->whereKey($validated['ids'])
-            ->get()
-            ->sortBy(fn (Product $product) => array_search($product->id, $validated['ids']))
-            ->values();
-
-        return ProductResource::collection($products);
     }
 
     /**

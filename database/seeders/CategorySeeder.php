@@ -18,7 +18,7 @@ class CategorySeeder extends Seeder
         foreach ($catalog['categories'] as $root) {
             $parent = Category::updateOrCreate(['slug' => $root['slug']], [
                 'name' => $root['name'],
-                'image' => $root['image'] ? preg_replace('/\.\w+$/', '.jpg', $root['image']) : null,
+                'image' => $root['image'],
                 'sort_order' => $root['sort'],
                 'parent_id' => null,
             ]);

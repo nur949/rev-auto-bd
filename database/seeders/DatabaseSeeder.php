@@ -26,8 +26,8 @@ class DatabaseSeeder extends Seeder
             }
 
             User::factory()->admin()->create([
-                'name' => 'RevMart Admin',
-                'email' => env('ADMIN_EMAIL', 'admin@revmart.test'),
+                'name' => 'Rev Auto BD Admin',
+                'email' => env('ADMIN_EMAIL', 'admin@revautobd.test'),
                 'password' => $password,
             ]);
 
@@ -41,13 +41,13 @@ class DatabaseSeeder extends Seeder
         }
 
         User::factory()->admin()->create([
-            'name' => 'RevMart Admin',
-            'email' => 'admin@revmart.test',
+            'name' => 'Rev Auto BD Admin',
+            'email' => 'admin@revautobd.test',
         ]);
 
         $customer = User::factory()->create([
             'name' => 'Demo Customer',
-            'email' => 'customer@revmart.test',
+            'email' => 'customer@revautobd.test',
             'phone' => '01712345678',
         ]);
 

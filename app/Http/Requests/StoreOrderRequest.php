@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ShippingZone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,10 +27,8 @@ class StoreOrderRequest extends FormRequest
         return [
             'customer_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'regex:/^(\+?88)?01[3-9]\d{8}$/'],
-            'email' => ['nullable', 'email', 'max:190'],
+            'district' => ['required', 'string', Rule::in(ShippingZone::districts())],
             'address' => ['required', 'string', 'max:500'],
-            'city' => ['required', 'string', 'max:80'],
-            'shipping_zone' => ['required', Rule::in(array_keys(config('shop.shipping')))],
             'note' => ['nullable', 'string', 'max:500'],
             'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
@@ -46,6 +45,8 @@ class StoreOrderRequest extends FormRequest
     {
         return [
             'phone.regex' => 'Please enter a valid Bangladeshi mobile number (01XXXXXXXXX).',
+            'district.required' => 'Please choose your district.',
+            'district.in' => 'Please choose your district from the list.',
             'items.*.product_id.exists' => 'Some products in your cart are no longer available.',
             'items.*.product_id.distinct' => 'The same product is in your cart twice.',
         ];

@@ -126,4 +126,33 @@ class Product extends Model
     {
         $query->orderByRaw('COALESCE(sale_price, regular_price) '.($direction === 'desc' ? 'desc' : 'asc'));
     }
+
+    /**
+     * Every word must appear in the name, SKU, category or brand, so "shell 5w-30" finds "Shell Helix Ultra 5W-30"
+     * and "car perfume" finds every item in that category. Words made only of symbols, such as "&", are ignored.
+     * LIKE wildcards typed by the customer are matched literally.
+     *
+     * @param  Builder<Product>  $query
+     */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        $words = array_filter(
+            preg_split('/\s+/', trim($term), -1, PREG_SPLIT_NO_EMPTY),
+            fn (string $word) => preg_match('/[\pL\pN]/u', $word) === 1,
+        );
+
+        if (! $words) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        foreach (array_slice($words, 0, 6) as $word) {
+            $like = '%'.addcslashes($word, '%_\\').'%';
+            $query->where(fn (Builder $q) => $q->where('name', 'like', $like)
+                ->orWhere('sku', 'like', $like)
+                ->orWhereHas('category', fn (Builder $category) => $category->where('name', 'like', $like))
+                ->orWhereHas('brand', fn (Builder $brand) => $brand->where('name', 'like', $like)));
+        }
+    }
 }
