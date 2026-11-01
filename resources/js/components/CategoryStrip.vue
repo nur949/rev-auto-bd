@@ -14,7 +14,8 @@
         <div ref="track" class="rm-catc-track" @scroll.passive="measure">
             <RouterLink v-for="category in categories" :key="category.id" :to="`/category/${category.slug}`" class="rm-catc-tile">
                 <span class="rm-catc-media">
-                    <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
+                    <img v-if="category.image" :src="category.image" alt="" loading="lazy" @error="onImageError">
+                    <i v-else class="ti rm-catc-icon" :class="`ti-${iconFor(category.slug)}`" aria-hidden="true"></i>
                 </span>
                 <span class="rm-catc-name">{{ category.name }}</span>
             </RouterLink>
@@ -27,13 +28,33 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { onImageError, placeholder } from '@/utils/format';
+import { onImageError } from '@/utils/format';
 
 const props = defineProps({
     categories: { type: Array, required: true },
 });
 
 const AUTOPLAY_MS = 3500;
+
+// Shown until the admin uploads a photo for the category, so a new category never looks like a broken image.
+const ICONS = {
+    interior: 'armchair',
+    exterior: 'car',
+    'electronics-gadgets': 'cpu',
+    'perfume-showpiece': 'perfume',
+    'care-cleaning': 'spray',
+    'wheels-tires': 'wheel',
+    'safety-security': 'shield-check',
+    'lighting-lamps': 'bulb',
+    'combo-packages': 'package',
+    'tools-equipment': 'tools',
+    filter: 'filter',
+    'oils-fluids': 'droplet',
+};
+
+function iconFor(slug) {
+    return ICONS[slug] || 'category';
+}
 
 const track = ref(null);
 const scrollable = ref(false);

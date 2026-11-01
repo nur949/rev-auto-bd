@@ -89,7 +89,8 @@ class HomeController extends Controller
 
         return response()->json([
             'banners' => BannerResource::collection(Banner::listed()->placedAt(BannerPlacement::Hero)->get()),
-            'categories' => CategoryResource::collection($categories->where('products_count', '>', 0)->values()),
+            // Every active category shows on the home strip, including ones still being stocked.
+            'categories' => CategoryResource::collection($categories->values()),
             'deals' => ProductResource::collection(
                 Product::active()->with('category')->whereNotNull('sale_price')
                     ->orderByRaw('(regular_price - sale_price) * 1.0 / regular_price desc')

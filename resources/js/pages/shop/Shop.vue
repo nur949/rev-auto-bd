@@ -132,6 +132,12 @@
                     <button class="btn btn-dark" @click="loadProducts">Try again</button>
                 </div>
 
+                <div v-else-if="!products.length && !loading && category && !activeChips.length" class="rm-empty">
+                    <h2>{{ category.name }} is being stocked</h2>
+                    <p>We are adding products to this category. Call 09610-000000 if you need something from it today.</p>
+                    <RouterLink to="/shop" class="btn btn-dark">Browse all products</RouterLink>
+                </div>
+
                 <div v-else-if="!products.length && !loading" class="rm-empty">
                     <h2>Nothing matches these filters</h2>
                     <p>Try removing a filter or searching for something broader.</p>
