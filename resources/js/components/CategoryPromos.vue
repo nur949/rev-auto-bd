@@ -12,21 +12,26 @@
 
             <RouterLink v-else-if="tile.type === 'category'" :to="`/category/${category.slug}`" class="rm-promo rm-promo-light">
                 <div class="rm-promo-copy">
-                    <h3>{{ headline }}</h3>
-                    <span class="rm-promo-cta">Shop {{ category.name }}</span>
+                    <span v-if="brandNames.length" class="rm-promo-brands">{{ brandNames.join(' / ') }}</span>
+                    <h3>{{ category.name }}</h3>
+                    <span class="rm-promo-btn">Shop now <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
                 </div>
-                <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
+                <div class="rm-promo-art">
+                    <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
+                </div>
             </RouterLink>
 
             <RouterLink v-else :to="`/product/${highlight.slug}`" class="rm-promo rm-promo-dark" @click="rememberProduct(highlight)">
                 <div class="rm-promo-copy">
+                    <span v-if="highlight.discount_percent && highlight.has_price" class="rm-promo-deal">-{{ highlight.discount_percent }}%</span>
+                    <span v-else class="rm-promo-new">New in {{ category.name }}</span>
                     <h3>{{ highlight.name }}</h3>
-                    <p v-if="highlight.has_price">
+                    <p v-if="highlight.has_price" class="rm-promo-price">
                         <strong>{{ money(highlight.price) }}</strong>
                         <s v-if="highlight.discount_percent">{{ money(highlight.regular_price) }}</s>
-                        <span v-if="highlight.discount_percent" class="rm-promo-off">{{ highlight.discount_percent }}% off</span>
                     </p>
-                    <p v-else><strong>Call for price</strong></p>
+                    <p v-else class="rm-promo-price"><strong>Call for price</strong></p>
+                    <span class="rm-promo-link">See the deal <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
                 </div>
                 <div class="rm-promo-product">
                     <img :src="highlight.image || placeholder" alt="" loading="lazy" @error="onImageError">
@@ -45,27 +50,21 @@ const props = defineProps({
     category: { type: Object, required: true },
     promos: { type: Array, default: () => [] },
     highlight: { type: Object, default: null },
+    brandNames: { type: Array, default: () => [] },
 });
 
-// A single admin upload gets one catalogue tile beside it so the row stays balanced; with none, Home hides the row.
+// Admin uploads come first; empty slots are filled from the catalogue so every rail gets two mini banners.
 const tiles = computed(() => {
     const tiles = props.promos.slice(0, 2).map((banner) => ({ ...banner, key: `banner-${banner.id}`, type: 'banner' }));
 
-    if (tiles.length === 1) {
-        tiles.push(props.highlight ? { key: 'highlight', type: 'highlight' } : { key: 'category', type: 'category' });
+    if (tiles.length < 2) {
+        tiles.push({ key: 'category', type: 'category' });
+    }
+
+    if (tiles.length < 2 && props.highlight) {
+        tiles.push({ key: 'highlight', type: 'highlight' });
     }
 
     return tiles;
-});
-
-// The rail heading already names the category, so the promo says what is inside it instead.
-const headline = computed(() => {
-    const children = (props.category.children || []).slice(0, 3).map((child) => child.name);
-
-    if (children.length) {
-        return children.join(', ') + (props.category.children.length > 3 ? ' and more' : '');
-    }
-
-    return `${props.category.products_count} ${props.category.products_count === 1 ? 'item' : 'items'} in stock, ready to ship`;
 });
 </script>

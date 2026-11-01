@@ -62,11 +62,22 @@ class HomeController extends Controller
                 ->orderByRaw('(regular_price - sale_price) * 1.0 / regular_price desc')
                 ->first() ?? $products->first();
 
+            // The brands with the most products in this category, named on the category's mini banner.
+            $brandNames = Brand::listed()
+                ->withCount(['products' => fn ($query) => $query->active()->whereIn('category_id', $ids)])
+                ->get()
+                ->where('products_count', '>', 0)
+                ->sortByDesc('products_count')
+                ->take(3)
+                ->pluck('name')
+                ->values();
+
             return [
                 'category' => new CategoryResource($category),
                 'products' => ProductResource::collection($products),
                 'promos' => BannerResource::collection($promos->get($categoryId, collect())->take(self::PROMOS_PER_RAIL)),
                 'highlight' => $highlight ? new ProductResource($highlight) : null,
+                'brand_names' => $brandNames,
             ];
         })->values();
 

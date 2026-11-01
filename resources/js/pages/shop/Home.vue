@@ -79,8 +79,8 @@
                 :link="`/category/${section.category.slug}`"
                 :products="section.products"
             >
-                <template v-if="section.promos?.length" #before>
-                    <CategoryPromos :category="section.category" :promos="section.promos" :highlight="section.highlight" />
+                <template #before>
+                    <CategoryPromos :category="section.category" :promos="section.promos" :highlight="section.highlight" :brand-names="section.brand_names || []" />
                 </template>
             </ProductRail>
 
