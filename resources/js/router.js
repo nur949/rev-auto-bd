@@ -13,7 +13,6 @@ const routes = [
             { path: 'category/:slug', name: 'category', component: () => import('./pages/shop/Shop.vue') },
             { path: 'brand/:slug', name: 'brand', component: () => import('./pages/shop/Shop.vue') },
             { path: 'brands', name: 'brands', component: () => import('./pages/shop/Brands.vue') },
-            { path: 'compare', name: 'compare', component: () => import('./pages/shop/Compare.vue') },
             { path: 'product/:slug', name: 'product', component: () => import('./pages/shop/Product.vue') },
             { path: 'cart', name: 'cart', component: () => import('./pages/shop/Cart.vue') },
             { path: 'checkout', name: 'checkout', component: () => import('./pages/shop/Checkout.vue') },

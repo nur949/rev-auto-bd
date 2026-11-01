@@ -34,34 +34,36 @@
                             <input id="co-phone" v-model="form.phone" type="tel" inputmode="numeric" class="form-control" :class="{ 'is-invalid': errors.phone }" placeholder="01XXXXXXXXX" autocomplete="tel" required>
                             <div class="invalid-feedback">{{ errors.phone }}</div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="co-email">Email <span class="text-secondary fw-normal">(optional)</span></label>
-                            <input id="co-email" v-model="form.email" type="email" class="form-control" :class="{ 'is-invalid': errors.email }" autocomplete="email">
-                            <div class="invalid-feedback">{{ errors.email }}</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label required" for="co-city">City or district</label>
-                            <input id="co-city" v-model="form.city" class="form-control" :class="{ 'is-invalid': errors.city }" autocomplete="address-level2" required>
-                            <div class="invalid-feedback">{{ errors.city }}</div>
+                        <div class="col-12">
+                            <label class="form-label required" for="co-district">District</label>
+                            <select id="co-district" v-model="form.district" class="form-select" :class="{ 'is-invalid': errors.district }" autocomplete="address-level2" required>
+                                <option value="" disabled>Choose your district</option>
+                                <optgroup v-for="(districts, division) in divisions" :key="division" :label="`${division} division`">
+                                    <option v-for="district in districts" :key="district" :value="district">{{ district }}</option>
+                                </optgroup>
+                            </select>
+                            <div class="invalid-feedback">{{ errors.district }}</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label required" for="co-address">Full address</label>
-                            <textarea id="co-address" v-model="form.address" rows="2" class="form-control" :class="{ 'is-invalid': errors.address }" placeholder="House, road, area" autocomplete="street-address" required></textarea>
+                            <textarea id="co-address" v-model="form.address" rows="3" class="form-control" :class="{ 'is-invalid': errors.address }" placeholder="House and road number, area or thana, a landmark nearby" autocomplete="street-address" required></textarea>
                             <div class="invalid-feedback">{{ errors.address }}</div>
                         </div>
                     </div>
                 </fieldset>
 
                 <fieldset class="rm-fieldset">
-                    <legend>Delivery area</legend>
-                    <div class="rm-options">
-                        <label v-for="(zone, key) in shippingZones" :key="key" class="rm-option" :class="{ active: form.shipping_zone === key }">
-                            <input v-model="form.shipping_zone" type="radio" name="shipping_zone" :value="key">
+                    <legend>Delivery charge</legend>
+                    <ul class="rm-zones" aria-live="polite">
+                        <li v-for="(zone, key) in shippingZones" :key="key" :class="{ active: deliveryZone === key }">
+                            <i class="ti" :class="deliveryZone === key ? 'ti-circle-check-filled' : 'ti-circle'"></i>
                             <span class="flex-fill">{{ zone.label }}</span>
                             <strong>{{ cart.subtotal >= freeShippingOver ? 'Free' : money(zone.cost) }}</strong>
-                        </label>
-                    </div>
-                    <div v-if="errors.shipping_zone" class="invalid-feedback d-block">{{ errors.shipping_zone }}</div>
+                        </li>
+                    </ul>
+                    <p class="rm-summary-note mt-2 mb-0">
+                        {{ deliveryZone ? `${form.district} is ${shippingZones[deliveryZone].label.toLowerCase()}, so this charge applies.` : 'Choose your district and the right charge is applied for you.' }}
+                    </p>
                 </fieldset>
 
                 <fieldset class="rm-fieldset">
@@ -95,8 +97,8 @@
                 <dl>
                     <dt>Subtotal</dt>
                     <dd>{{ money(cart.subtotal) }}</dd>
-                    <dt>Delivery</dt>
-                    <dd>{{ shipping ? money(shipping) : 'Free' }}</dd>
+                    <dt>Delivery<small v-if="deliveryZone" class="d-block text-secondary fw-normal">{{ shippingZones[deliveryZone].label }}</small></dt>
+                    <dd>{{ !deliveryZone ? 'Choose district' : shipping ? money(shipping) : 'Free' }}</dd>
                     <dt class="rm-total">Total</dt>
                     <dd class="rm-total">{{ money(cart.subtotal + shipping) }}</dd>
                 </dl>
@@ -104,21 +106,23 @@
                 <button class="btn btn-primary w-100" :disabled="submitting">
                     <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>Place order
                 </button>
-                <p class="rm-summary-note mt-2 mb-0">You pay {{ money(cart.subtotal + shipping) }} in cash when the order arrives.</p>
+                <p class="rm-summary-note mt-2 mb-0">
+                    {{ deliveryZone ? `You pay ${money(cart.subtotal + shipping)} in cash when the order arrives.` : 'Choose your district to see the delivery charge.' }}
+                </p>
             </aside>
         </form>
     </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import api, { errorMessage, fieldErrors } from '@/api';
 import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useToastStore } from '@/stores/toast';
 import { money, onImageError, placeholder } from '@/utils/format';
-import { freeShippingOver, shippingCost, shippingZones } from '@/utils/shop';
+import { divisions, freeShippingOver, saveDistrict, savedDistrict, shippingCost, shippingZones, zoneForDistrict } from '@/utils/shop';
 
 const auth = useAuthStore();
 const cart = useCartStore();
@@ -130,14 +134,15 @@ const errors = ref({});
 const form = reactive({
     customer_name: auth.user?.name || '',
     phone: auth.user?.phone || '',
-    email: auth.user?.email || '',
-    city: 'Dhaka',
+    district: savedDistrict(),
     address: '',
-    shipping_zone: 'inside_dhaka',
     note: '',
 });
 
-const shipping = computed(() => shippingCost(form.shipping_zone, cart.subtotal));
+const deliveryZone = computed(() => zoneForDistrict(form.district));
+
+watch(() => form.district, saveDistrict);
+const shipping = computed(() => (deliveryZone.value ? shippingCost(deliveryZone.value, cart.subtotal) : 0));
 
 async function placeOrder() {
     submitting.value = true;

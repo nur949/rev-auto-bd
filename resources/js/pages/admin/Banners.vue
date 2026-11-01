@@ -13,7 +13,7 @@
                 <thead><tr><th>Banner</th><th>Shows in</th><th>Link</th><th class="text-end">Order</th><th>Status</th><th class="w-1"></th></tr></thead>
                 <tbody>
                     <tr v-if="loading"><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>
-                    <tr v-else-if="!banners.length"><td colspan="6" class="text-center text-secondary py-4">No banners yet. The home page uses its built-in slides and promos until you add some (1950 x 784 for the slider).</td></tr>
+                    <tr v-else-if="!banners.length"><td colspan="6" class="text-center text-secondary py-4">No banners yet. The home page uses its built-in slides and promos until you add some.</td></tr>
                     <tr v-for="banner in banners" :key="banner.id">
                         <td>
                             <div class="d-flex align-items-center gap-3">
@@ -85,7 +85,7 @@
                         <div class="col-md-7">
                             <label class="form-label" :class="{ required: !editing.id }" for="banner-image">Desktop image</label>
                             <input id="banner-image" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" :class="{ 'is-invalid': errors.image }" :required="!editing.id" @change="imageFile = $event.target.files[0]">
-                            <div class="form-hint">{{ editing.placement === 'category' ? 'At least 600 px wide, 900 x 360 recommended.' : 'At least 1200 px wide, 1950 x 784 recommended.' }} Max 4 MB.</div>
+                            <div class="form-hint">{{ editing.placement === 'category' ? 'At least 600 px wide, 900 x 360 recommended.' : 'At least 1200 px wide, 1440 x 480 recommended.' }} Max 4 MB.</div>
                             <div class="invalid-feedback">{{ errors.image }}</div>
                             <img v-if="editing.image" :src="editing.image" class="admin-banner-thumb mt-2" alt="Current desktop image">
                         </div>

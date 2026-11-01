@@ -25,7 +25,7 @@
                     <tr v-for="order in orders" v-else :key="order.id">
                         <td><RouterLink :to="`/admin/orders/${order.order_number}`" class="fw-bold">#{{ order.order_number }}</RouterLink><div class="text-secondary small">{{ date(order.created_at, true) }}</div></td>
                         <td>{{ order.customer_name }}<div class="text-secondary small">{{ order.phone }}</div></td>
-                        <td class="small">{{ order.city }}<div class="text-secondary">{{ order.shipping_zone === 'inside_dhaka' ? 'Inside Dhaka' : 'Outside Dhaka' }}</div></td>
+                        <td class="small">{{ order.city }}<div class="text-secondary">{{ order.shipping_zone_label }}</div></td>
                         <td>{{ order.items_count }}</td>
                         <td class="text-nowrap fw-bold">{{ money(order.total) }}</td>
                         <td><span class="badge text-white" :class="`bg-${statusColors[order.status]}`">{{ order.status_label }}</span></td>

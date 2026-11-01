@@ -47,16 +47,12 @@ const props = defineProps({
     highlight: { type: Object, default: null },
 });
 
-// Admin uploads come first. Empty slots are filled from the catalogue so the row never looks unfinished.
+// A single admin upload gets one catalogue tile beside it so the row stays balanced; with none, Home hides the row.
 const tiles = computed(() => {
     const tiles = props.promos.slice(0, 2).map((banner) => ({ ...banner, key: `banner-${banner.id}`, type: 'banner' }));
 
-    if (tiles.length < 2) {
-        tiles.push({ key: 'category', type: 'category' });
-    }
-
-    if (tiles.length < 2 && props.highlight) {
-        tiles.push({ key: 'highlight', type: 'highlight' });
+    if (tiles.length === 1) {
+        tiles.push(props.highlight ? { key: 'highlight', type: 'highlight' } : { key: 'category', type: 'category' });
     }
 
     return tiles;

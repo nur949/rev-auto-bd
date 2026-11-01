@@ -22,9 +22,28 @@
             </ol>
 
             <div class="rm-pdp">
-                <div class="min-w-0">
-                    <div class="rm-gallery-main">
-                        <img :src="activeImage" :alt="product.name" @error="onImageError">
+                <div class="min-w-0 rm-pdp-gallery">
+                    <div
+                        class="rm-gallery-main"
+                        :class="{ 'is-zoomed': zoomed }"
+                        @mousemove="zoomAt"
+                        @mouseleave="zoomed = false"
+                    >
+                        <div ref="slides" class="rm-gallery-slides" @scroll.passive="onSlidesScroll">
+                            <img
+                                v-for="(image, index) in gallery"
+                                :key="image"
+                                :src="image"
+                                :alt="index ? '' : product.name"
+                                :style="image === activeImage ? zoomStyle : null"
+                                :loading="index ? 'lazy' : 'eager'"
+                                draggable="false"
+                                @error="onImageError"
+                            >
+                            <img v-if="!gallery.length" :src="placeholder" :alt="product.name">
+                        </div>
+                        <span v-if="product.discount_percent && product.in_stock" class="rm-badge-off">-{{ product.discount_percent }}%</span>
+                        <span v-if="gallery.length > 1" class="rm-gallery-count">{{ gallery.indexOf(activeImage) + 1 }} / {{ gallery.length }}</span>
                     </div>
                     <div v-if="gallery.length > 1" class="rm-thumbs">
                         <button
@@ -33,7 +52,7 @@
                             class="rm-thumb"
                             :class="{ active: image === activeImage }"
                             :aria-label="`Show image ${index + 1}`"
-                            @click="activeImage = image"
+                            @click="showImage(index)"
                         >
                             <img :src="image" alt="" loading="lazy" @error="onImageError">
                         </button>
@@ -43,7 +62,7 @@
                 <div class="min-w-0">
                     <h1>{{ product.name }}</h1>
                     <div class="rm-meta">
-                        <span>SKU <strong>{{ product.sku }}</strong></span>
+                        <RouterLink v-if="product.brand" :to="`/brand/${product.brand.slug}`">{{ product.brand.name }}</RouterLink>
                         <span :class="product.in_stock ? 'rm-stock-ok' : 'rm-stock-out'">
                             <i class="ti" :class="product.in_stock ? 'ti-circle-check' : 'ti-circle-x'"></i>
                             {{ product.in_stock ? (product.stock <= 5 ? `Only ${product.stock} left` : 'In stock') : 'Out of stock' }}
@@ -61,13 +80,13 @@
                         <span class="rm-price">{{ money(product.price) }}</span>
                         <template v-if="product.discount_percent">
                             <span class="rm-was">{{ money(product.regular_price) }}</span>
-                            <span class="rm-off">You save {{ money(product.regular_price - product.price) }}</span>
+                            <span class="rm-save">Save {{ money(product.regular_price - product.price) }} ({{ product.discount_percent }}%)</span>
                         </template>
                     </div>
 
                     <div v-if="product.short_description" class="rm-short rm-rich-text" v-html="safeHtml(product.short_description)"></div>
 
-                    <div v-if="product.in_stock && product.has_price" class="rm-buy">
+                    <div v-if="product.in_stock && product.has_price" ref="buyBox" class="rm-buy">
                         <div class="rm-qty">
                             <button aria-label="Decrease quantity" :disabled="quantity <= 1" @click="quantity = Math.max(1, quantity - 1)"><i class="ti ti-minus"></i></button>
                             <input v-model.number="quantity" type="number" min="1" :max="maxQuantity" aria-label="Quantity" @blur="clampQuantity">
@@ -82,15 +101,35 @@
                     <p v-if="product.in_stock && product.has_price && quantity >= maxQuantity" class="rm-qty-note">
                         {{ product.stock === 1 ? 'Only 1 left, so you can order one.' : product.stock <= 20 ? `Only ${product.stock} in stock.` : 'Up to 20 per order. Call us for bulk orders.' }}
                     </p>
-                    <p v-if="inCart" class="rm-qty-note">{{ inCart }} already in your cart.</p>
+                    <p v-if="inCart" class="rm-in-cart">
+                        <i class="ti ti-circle-check-filled"></i>{{ inCart }} in your cart
+                        <button type="button" class="rm-link" @click="cart.openDrawer()">View cart</button>
+                    </p>
 
                     <div class="rm-links">
                         <button class="rm-link-btn" :class="{ active: wishlist.has(product.id) }" :aria-pressed="wishlist.has(product.id)" @click="toggleWishlist">
                             <i class="ti" :class="wishlist.has(product.id) ? 'ti-heart-filled' : 'ti-heart'"></i>{{ wishlist.has(product.id) ? 'Saved to wishlist' : 'Add to wishlist' }}
                         </button>
-                        <button class="rm-link-btn" :class="{ active: compare.has(product.id) }" :aria-pressed="compare.has(product.id)" @click="toggleCompare">
-                            <i class="ti ti-arrows-exchange"></i>{{ compare.has(product.id) ? 'In compare list' : 'Compare' }}
-                        </button>
+                        <button class="rm-link-btn" @click="share"><i class="ti ti-share"></i>Share</button>
+                        <a href="tel:09610000000" class="rm-link-btn"><i class="ti ti-phone"></i>Order by phone</a>
+                    </div>
+
+                    <div v-if="product.has_price" class="rm-ship-calc">
+                        <label for="pdp-district"><i class="ti ti-truck-delivery"></i>Delivery to</label>
+                        <select id="pdp-district" v-model="district" class="form-select form-select-sm">
+                            <option value="">Choose district</option>
+                            <optgroup v-for="(districts, division) in divisions" :key="division" :label="`${division} division`">
+                                <option v-for="name in districts" :key="name" :value="name">{{ name }}</option>
+                            </optgroup>
+                        </select>
+                        <p class="rm-ship-calc-note" aria-live="polite">
+                            <template v-if="!deliveryZone">Inside Dhaka {{ money(shippingZones.inside_dhaka.cost) }}, near Dhaka {{ money(shippingZones.nearby_dhaka.cost) }}, elsewhere {{ money(shippingZones.outside_dhaka.cost) }}.</template>
+                            <template v-else-if="!deliveryCharge"><strong>Free delivery</strong> to {{ district }} on this order.</template>
+                            <template v-else>
+                                <strong>{{ money(deliveryCharge) }}</strong> delivery to {{ district }}.
+                                <span v-if="toFreeDelivery > 0">Add {{ money(toFreeDelivery) }} more for free delivery.</span>
+                            </template>
+                        </p>
                     </div>
 
                     <dl class="rm-facts">
@@ -102,15 +141,17 @@
                             <dt>Category</dt>
                             <dd><RouterLink :to="`/category/${product.category.slug}`">{{ product.category.name }}</RouterLink></dd>
                         </template>
-                        <dt>Delivery</dt>
-                        <dd>Inside Dhaka {{ money(shippingZones.inside_dhaka.cost) }}, outside Dhaka {{ money(shippingZones.outside_dhaka.cost) }}. Free over {{ money(freeShippingOver) }}.</dd>
-                        <dt>Payment</dt>
-                        <dd>Cash on delivery. We call to confirm first.</dd>
-                        <dt>Questions</dt>
-                        <dd>Not sure it fits your car? Call <a href="tel:09610000000">09610-000000</a>, 10am to 10pm.</dd>
+                        <dt>SKU</dt>
+                        <dd>{{ product.sku }}</dd>
                     </dl>
                 </div>
             </div>
+
+            <ul class="rm-assure">
+                <li><i class="ti ti-truck-delivery"></i><div><strong>Delivery all over Bangladesh</strong><span>Inside Dhaka {{ money(shippingZones.inside_dhaka.cost) }}, near Dhaka {{ money(shippingZones.nearby_dhaka.cost) }}, elsewhere {{ money(shippingZones.outside_dhaka.cost) }}. Free over {{ money(freeShippingOver) }}.</span></div></li>
+                <li><i class="ti ti-cash"></i><div><strong>Cash on delivery</strong><span>We call to confirm your order, and you pay the rider when it arrives.</span></div></li>
+                <li><i class="ti ti-phone"></i><div><strong>Not sure it fits?</strong><span>Call <a href="tel:09610000000">09610-000000</a>, 10am to 10pm, before you order.</span></div></li>
+            </ul>
 
             <div id="reviews" class="rm-tabs" role="tablist">
                 <button role="tab" :class="{ active: tab === 'description' }" :aria-selected="tab === 'description'" @click="tab = 'description'">Description</button>
@@ -178,12 +219,15 @@
 
             <ProductRail v-if="related.length" title="You may also need" :products="related" />
 
-            <div v-if="product.in_stock && product.has_price" class="rm-buybar d-md-none">
+            <div v-if="product.in_stock && product.has_price" class="rm-buybar d-md-none" :class="{ 'is-visible': showBuybar }" :aria-hidden="!showBuybar" :inert="showBuybar ? null : ''">
+                <img :src="product.image || placeholder" alt="" @error="onImageError">
                 <div class="min-w-0 flex-fill">
                     <div class="rm-price">{{ money(product.price) }}</div>
                     <div v-if="product.discount_percent" class="rm-was">{{ money(product.regular_price) }}</div>
                 </div>
-                <button class="btn btn-outline-dark" @click="addToCart">Add to cart</button>
+                <button class="rm-buybar-cart" :aria-label="inCart ? `View cart, ${inCart} of this item` : 'Add to cart'" @click="inCart ? cart.openDrawer() : addToCart()">
+                    <i class="ti" :class="inCart ? 'ti-shopping-cart-check' : 'ti-shopping-cart-plus'"></i><span v-if="inCart" class="rm-dot">{{ inCart }}</span>
+                </button>
                 <button class="btn btn-primary" @click="buyNow">Buy now</button>
             </div>
         </template>
@@ -191,25 +235,24 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api, { errorMessage, fieldErrors } from '@/api';
 import ProductRail from '@/components/ProductRail.vue';
 import StarRating from '@/components/StarRating.vue';
 import { useAuthStore } from '@/stores/auth';
 import { maxFor, useCartStore } from '@/stores/cart';
-import { useCompareStore } from '@/stores/compare';
 import { useToastStore } from '@/stores/toast';
 import { useWishlistStore } from '@/stores/wishlist';
 import { date, money, onImageError, placeholder } from '@/utils/format';
 import { previewFor } from '@/utils/preview';
-import { freeShippingOver, safeHtml, shippingZones } from '@/utils/shop';
+import { rememberViewed } from '@/utils/recent';
+import { divisions, freeShippingOver, safeHtml, saveDistrict, savedDistrict, shippingCost, shippingZones, zoneForDistrict } from '@/utils/shop';
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const cart = useCartStore();
-const compare = useCompareStore();
 const toast = useToastStore();
 const wishlist = useWishlistStore();
 
@@ -228,9 +271,91 @@ const submitting = ref(false);
 const reviewForm = reactive({ rating: 5, body: '' });
 const reviewErrors = ref({});
 
+const slides = ref(null);
+const buyBox = ref(null);
+const zoomed = ref(false);
+const zoomOrigin = ref('50% 50%');
+const showBuybar = ref(false);
+const district = ref(savedDistrict());
+let buyBoxObserver = null;
+
 const gallery = computed(() => [product.value?.image, ...(product.value?.images || []).map((image) => image.url)].filter(Boolean));
 const maxQuantity = computed(() => (product.value ? maxFor(product.value) : 1));
 const inCart = computed(() => (product.value ? cart.quantityOf(product.value.id) : 0));
+const zoomStyle = computed(() => (zoomed.value ? { transformOrigin: zoomOrigin.value, transform: 'scale(1.9)' } : null));
+
+// The estimate counts what is already in the cart plus this item, so the free delivery hint is honest.
+const orderSubtotal = computed(() => cart.subtotal + (inCart.value || !product.value ? 0 : product.value.price * quantity.value));
+const deliveryZone = computed(() => zoneForDistrict(district.value));
+const deliveryCharge = computed(() => (deliveryZone.value ? shippingCost(deliveryZone.value, orderSubtotal.value) : 0));
+const toFreeDelivery = computed(() => freeShippingOver - orderSubtotal.value);
+
+// Hover zoom follows the pointer on desktop; touch screens swipe through the photos instead.
+function zoomAt(event) {
+    if (!window.matchMedia('(hover: hover) and (min-width: 768px)').matches) {
+        return;
+    }
+
+    const box = event.currentTarget.getBoundingClientRect();
+    zoomOrigin.value = `${((event.clientX - box.left) / box.width) * 100}% ${((event.clientY - box.top) / box.height) * 100}%`;
+    zoomed.value = true;
+}
+
+function showImage(index) {
+    activeImage.value = gallery.value[index];
+    slides.value?.scrollTo({ left: index * slides.value.clientWidth, behavior: 'smooth' });
+}
+
+function onSlidesScroll() {
+    const el = slides.value;
+    const image = gallery.value[Math.round(el.scrollLeft / el.clientWidth)];
+
+    if (image) {
+        activeImage.value = image;
+    }
+}
+
+async function share() {
+    const url = window.location.href;
+
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: product.value.name, url });
+        } catch {
+            // The customer closed the share sheet.
+        }
+
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(url);
+        toast.success('Link copied');
+    } catch {
+        toast.error('Could not copy the link. Copy it from the address bar.');
+    }
+}
+
+// On phones the sticky buy bar only appears once the main buttons have scrolled out of sight.
+function watchBuyBox(el) {
+    buyBoxObserver?.disconnect();
+    showBuybar.value = false;
+
+    if (el && 'IntersectionObserver' in window) {
+        buyBoxObserver = new IntersectionObserver(([entry]) => {
+            showBuybar.value = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        });
+        buyBoxObserver.observe(el);
+    }
+}
+
+watch(buyBox, watchBuyBox);
+watch(district, saveDistrict);
+watch(() => product.value?.id, () => {
+    slides.value?.scrollTo({ left: 0 });
+    zoomed.value = false;
+});
+onBeforeUnmount(() => buyBoxObserver?.disconnect());
 
 async function load() {
     const preview = previewFor(route.params.slug);
@@ -249,6 +374,7 @@ async function load() {
         canReview.value = data.can_review;
         activeImage.value = data.data.image || placeholder;
         document.title = `${data.data.name} - Rev Auto BD`;
+        rememberViewed(data.data);
     } catch {
         router.replace({ name: 'not-found', params: { pathMatch: route.path.substring(1).split('/') } });
     } finally {
@@ -320,16 +446,6 @@ function buyNow() {
     clampQuantity();
     cart.add(product.value, quantity.value);
     router.push('/checkout');
-}
-
-function toggleCompare() {
-    const result = compare.toggle(product.value.id);
-
-    if (result === 'full') {
-        toast.error('You can compare up to 4 products. Remove one first.');
-    } else {
-        toast.success(result === 'added' ? 'Added to compare' : 'Removed from compare');
-    }
 }
 
 async function toggleWishlist() {

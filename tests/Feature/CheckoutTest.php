@@ -57,6 +57,34 @@ class CheckoutTest extends TestCase
         ))->assertCreated()->assertJsonPath('data.shipping_cost', 0);
     }
 
+    public function test_delivery_charge_follows_the_district(): void
+    {
+        $product = Product::factory()->create(['regular_price' => 1000, 'stock' => 10]);
+        $items = [['product_id' => $product->id, 'quantity' => 1]];
+
+        foreach (['Dhaka' => [80, 'inside_dhaka'], 'Gazipur' => [100, 'nearby_dhaka'], 'Rangpur' => [130, 'outside_dhaka']] as $district => [$cost, $zone]) {
+            $this->postJson('/api/v1/orders', $this->payload($items, ['district' => $district]))
+                ->assertCreated()
+                ->assertJsonPath('data.city', $district)
+                ->assertJsonPath('data.shipping_zone', $zone)
+                ->assertJsonPath('data.shipping_cost', $cost);
+        }
+    }
+
+    public function test_client_cannot_pick_a_cheaper_zone_or_an_unknown_district(): void
+    {
+        $product = Product::factory()->create(['regular_price' => 1000, 'stock' => 10]);
+        $items = [['product_id' => $product->id, 'quantity' => 1]];
+
+        $this->postJson('/api/v1/orders', $this->payload($items, ['district' => 'Khulna', 'shipping_zone' => 'inside_dhaka']))
+            ->assertCreated()
+            ->assertJsonPath('data.shipping_cost', 130);
+
+        $this->postJson('/api/v1/orders', $this->payload($items, ['district' => 'Atlantis']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('district');
+    }
+
     public function test_order_is_rejected_when_stock_is_insufficient(): void
     {
         $product = Product::factory()->create(['stock' => 1]);
@@ -131,17 +159,5 @@ class CheckoutTest extends TestCase
             ['product_id' => 999999, 'quantity' => 1],
         ]))->assertUnprocessable()
             ->assertJsonPath('errors', ['items.0.product_id' => ['Some products in your cart are no longer available.']]);
-    }
-
-    public function test_delivery_charge_follows_the_district(): void
-    {
-        $product = Product::factory()->create(['regular_price' => 1000, 'stock' => 5]);
-
-        $this->postJson('/api/v1/orders', $this->payload(
-            [['product_id' => $product->id, 'quantity' => 1]],
-            ['district' => 'Gazipur'],
-        ))->assertCreated()
-            ->assertJsonPath('data.shipping_cost', 100)
-            ->assertJsonPath('data.shipping_zone', 'nearby_dhaka');
     }
 }

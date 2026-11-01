@@ -11,7 +11,7 @@
         </div>
 
         <div class="row g-3 g-lg-4">
-            <aside class="col-lg-3">
+            <aside class="col-lg-3 rm-filters-col">
                 <div v-if="showFilters" class="rm-backdrop d-lg-none" @click="showFilters = false"></div>
                 <div class="rm-sheet" :class="{ open: showFilters }" aria-label="Filters">
                     <div class="rm-sheet-head">
@@ -32,8 +32,17 @@
                                 <input v-model.number="draft.min_price" type="number" min="0" inputmode="numeric" class="form-control" placeholder="Min" aria-label="Minimum price">
                                 <span class="text-secondary">to</span>
                                 <input v-model.number="draft.max_price" type="number" min="0" inputmode="numeric" class="form-control" placeholder="Max" aria-label="Maximum price">
-                                <button type="submit" class="btn btn-sm mt-2 d-none d-lg-inline-flex" style="grid-column: 1 / -1">Apply price</button>
                             </form>
+                            <div class="rm-price-presets">
+                                <button
+                                    v-for="preset in pricePresets"
+                                    :key="preset.label"
+                                    type="button"
+                                    :class="{ active: draft.min_price === preset.min && draft.max_price === preset.max }"
+                                    :aria-pressed="draft.min_price === preset.min && draft.max_price === preset.max"
+                                    @click="pickPrice(preset)"
+                                >{{ preset.label }}</button>
+                            </div>
                         </div>
 
                         <div class="rm-filter">
@@ -72,7 +81,10 @@
 
                     <div class="rm-sheet-foot">
                         <button class="btn flex-fill" @click="resetFilters">Clear all</button>
-                        <button class="btn btn-primary flex-fill" @click="applyFilters">Show results</button>
+                        <button class="btn btn-primary flex-fill" :disabled="previewCount === 0" @click="applyFilters">
+                            <span v-if="previewLoading" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                            {{ previewCount === null ? 'Show results' : previewCount === 0 ? 'No matches' : `Show ${previewCount} ${previewCount === 1 ? 'result' : 'results'}` }}
+                        </button>
                     </div>
                 </div>
             </aside>
@@ -110,7 +122,7 @@
                     <button class="btn btn-sm btn-link px-1" @click="resetFilters">Clear all</button>
                 </div>
 
-                <div v-if="loading" class="row row-cols-2 row-cols-md-3 g-2 g-md-3">
+                <div v-if="loading && !products.length" class="row row-cols-2 row-cols-md-3 g-2 g-md-3">
                     <div v-for="n in 6" :key="n" class="col"><div class="rm-skeleton" style="aspect-ratio: 3 / 4.4"></div></div>
                 </div>
 
@@ -120,14 +132,14 @@
                     <button class="btn btn-dark" @click="loadProducts">Try again</button>
                 </div>
 
-                <div v-else-if="!products.length" class="rm-empty">
+                <div v-else-if="!products.length && !loading" class="rm-empty">
                     <h2>Nothing matches these filters</h2>
                     <p>Try removing a filter or searching for something broader.</p>
                     <button class="btn btn-dark" @click="resetFilters">Clear filters</button>
                 </div>
 
                 <template v-else>
-                    <div class="row g-2 g-md-3 mb-4" :class="view === 'list' ? 'row-cols-1 rm-grid-list' : 'row-cols-2 row-cols-md-3'">
+                    <div class="row g-2 g-md-3 mb-4 rm-results" :class="[view === 'list' ? 'row-cols-1 rm-grid-list' : 'row-cols-2 row-cols-md-3', { 'is-refreshing': loading }]" :aria-busy="loading">
                         <div v-for="product in products" :key="product.id" class="col">
                             <ProductCard :product="product" />
                         </div>
@@ -140,7 +152,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/api';
 import Pagination from '@/components/Pagination.vue';
@@ -167,6 +179,19 @@ const sort = ref('latest');
 const perPage = ref(24);
 const view = ref(readView());
 const draft = reactive({ in_stock: false, on_sale: false, min_price: null, max_price: null, brands: [] });
+const previewCount = ref(null);
+const previewLoading = ref(false);
+const pricePresets = [
+    { label: 'Under ৳1,000', min: null, max: 1000 },
+    { label: '৳1,000 - 3,000', min: 1000, max: 3000 },
+    { label: '৳3,000 - 5,000', min: 3000, max: 5000 },
+    { label: 'Over ৳5,000', min: 5000, max: null },
+];
+let productsRequest = null;
+let previewRequest = null;
+let priceTimer = null;
+let previewTimer = null;
+let syncing = false;
 
 const heading = computed(() => {
     if (brand.value) {
@@ -275,10 +300,23 @@ function applyFilters() {
     });
 }
 
+function isDesktop() {
+    return window.matchMedia('(min-width: 992px)').matches;
+}
+
+// Desktop filters apply at once. On phones they collect in the sheet until "Show results".
 function applyOnDesktop() {
-    if (window.matchMedia('(min-width: 992px)').matches) {
+    if (isDesktop()) {
         applyFilters();
     }
+}
+
+function pickPrice(preset) {
+    const isActive = draft.min_price === preset.min && draft.max_price === preset.max;
+    draft.min_price = isActive ? null : preset.min;
+    draft.max_price = isActive ? null : preset.max;
+    clearTimeout(priceTimer);
+    applyOnDesktop();
 }
 
 function resetFilters() {
@@ -294,6 +332,7 @@ function closeOnLink(event) {
 
 function syncFromRoute() {
     const query = route.query;
+    syncing = true;
 
     Object.assign(draft, {
         in_stock: query.in_stock === '1',
@@ -305,56 +344,122 @@ function syncFromRoute() {
 
     sort.value = query.sort || 'latest';
     perPage.value = [12, 24, 48].includes(Number(query.per_page)) ? Number(query.per_page) : 24;
+    nextTick(() => (syncing = false));
 }
 
-async function loadContext() {
-    const notFound = () => router.replace({ name: 'not-found', params: { pathMatch: route.path.substring(1).split('/') } });
-
-    if (route.name === 'category') {
-        try {
-            const { data } = await api.get(`/categories/${route.params.slug}`);
-            category.value = data.data;
-            expanded.value = new Set([category.value.parent_id || category.value.id]);
-        } catch {
-            notFound();
-        }
-    }
+// Request parameters for the current page context, with filter values from the URL or from the sheet draft.
+function productParams(filters) {
+    const params = {
+        ...filterQuery(),
+        ...filters,
+        search: route.query.q,
+        category: route.name === 'category' ? route.params.slug : undefined,
+    };
 
     if (route.name === 'brand') {
-        try {
-            const { data } = await api.get(`/brands/${route.params.slug}`);
-            brand.value = data.data;
-        } catch {
-            notFound();
+        params.brands = route.params.slug;
+    }
+
+    delete params.q;
+
+    return params;
+}
+
+function draftFilters() {
+    return {
+        in_stock: draft.in_stock ? 1 : undefined,
+        on_sale: draft.on_sale ? 1 : undefined,
+        min_price: draft.min_price || undefined,
+        max_price: draft.max_price || undefined,
+        brands: draft.brands.length ? draft.brands.join(',') : undefined,
+    };
+}
+
+async function loadPreviewCount() {
+    previewRequest?.abort();
+    previewRequest = new AbortController();
+    previewLoading.value = true;
+
+    try {
+        const { data } = await api.get('/products', { params: { ...productParams(draftFilters()), per_page: 1 }, signal: previewRequest.signal });
+        previewCount.value = data.meta.total;
+    } catch (error) {
+        if (error.name !== 'CanceledError') {
+            previewCount.value = null;
         }
+    } finally {
+        previewLoading.value = false;
+    }
+}
+
+// The view stays mounted across shop, category and brand pages; it ignores the route change that leaves them.
+function isListingRoute() {
+    return ['shop', 'category', 'brand'].includes(route.name);
+}
+
+// The old heading stays until the new category or brand arrives, so switching never flashes "Shop".
+async function loadContext() {
+    if (!isListingRoute()) {
+        return;
+    }
+
+    const notFound = () => router.replace({ name: 'not-found', params: { pathMatch: route.path.substring(1).split('/') } });
+    const slug = route.params.slug;
+
+    try {
+        if (route.name === 'category') {
+            const { data } = await api.get(`/categories/${slug}`);
+
+            if (route.params.slug === slug) {
+                category.value = data.data;
+                brand.value = null;
+                expanded.value = new Set([category.value.parent_id || category.value.id]);
+            }
+        } else if (route.name === 'brand') {
+            const { data } = await api.get(`/brands/${slug}`);
+
+            if (route.params.slug === slug) {
+                brand.value = data.data;
+                category.value = null;
+            }
+        } else {
+            category.value = null;
+            brand.value = null;
+        }
+    } catch {
+        notFound();
+
+        return;
     }
 
     document.title = `${heading.value} - Rev Auto BD`;
 }
 
+// The grid stays on screen, dimmed, while the next result set loads; a newer filter change cancels the older request.
 async function loadProducts() {
+    if (!isListingRoute()) {
+        return;
+    }
+
+    productsRequest?.abort();
+    productsRequest = new AbortController();
     loading.value = true;
     failed.value = false;
     syncFromRoute();
 
-    const params = {
-        ...filterQuery(),
-        page: route.query.page,
-        search: route.query.q,
-        category: route.name === 'category' ? route.params.slug : undefined,
-        brands: route.name === 'brand' ? route.params.slug : route.query.brands,
-        per_page: perPage.value,
-    };
-    delete params.q;
-
     try {
-        const { data } = await api.get('/products', { params });
+        const { data } = await api.get('/products', {
+            params: { ...productParams({}), page: route.query.page, per_page: perPage.value },
+            signal: productsRequest.signal,
+        });
         products.value = data.data;
         meta.value = data.meta;
-    } catch {
-        failed.value = true;
-    } finally {
         loading.value = false;
+    } catch (error) {
+        if (error.name !== 'CanceledError') {
+            failed.value = true;
+            loading.value = false;
+        }
     }
 }
 
@@ -364,10 +469,37 @@ function goToPage(page) {
 }
 
 catalog.load();
-loadContext();
 api.get('/brands').then(({ data }) => (brands.value = data.data.filter((item) => item.products_count > 0)));
-watch(() => route.query, loadProducts, { immediate: true });
+watch(() => [route.name, route.params.slug], loadContext, { immediate: true });
+watch(() => route.fullPath, loadProducts, { immediate: true });
 watch(showFilters, (open) => {
     document.body.style.overflow = open ? 'hidden' : '';
+    previewCount.value = open ? meta.value?.total ?? null : null;
+});
+
+watch(() => [draft.min_price, draft.max_price], () => {
+    if (syncing || !isDesktop()) {
+        return;
+    }
+
+    clearTimeout(priceTimer);
+    priceTimer = setTimeout(applyFilters, 700);
+});
+
+watch(draft, () => {
+    if (syncing || !showFilters.value) {
+        return;
+    }
+
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(loadPreviewCount, 300);
+});
+
+onBeforeUnmount(() => {
+    clearTimeout(priceTimer);
+    clearTimeout(previewTimer);
+    productsRequest?.abort();
+    previewRequest?.abort();
+    document.body.style.overflow = '';
 });
 </script>

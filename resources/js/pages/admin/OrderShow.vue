@@ -30,6 +30,7 @@
                     <div class="mb-1"><i class="ti ti-phone me-1"></i><a :href="`tel:${order.phone}`">{{ order.phone }}</a></div>
                     <div v-if="order.email" class="mb-1"><i class="ti ti-mail me-1"></i>{{ order.email }}</div>
                     <div class="mb-1"><i class="ti ti-map-pin me-1"></i>{{ order.address }}, {{ order.city }}</div>
+                    <div class="mb-1"><i class="ti ti-truck-delivery me-1"></i>{{ order.shipping_zone_label }}</div>
                     <div class="text-secondary mt-2">{{ order.user ? `Registered customer: ${order.user.email}` : 'Guest checkout' }}</div>
                 </div>
             </div>

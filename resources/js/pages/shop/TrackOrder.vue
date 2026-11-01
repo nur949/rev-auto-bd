@@ -11,7 +11,7 @@
         <form class="rm-track" novalidate @submit.prevent="track">
             <div>
                 <label class="form-label" for="track-number">Order number</label>
-                <input id="track-number" v-model="form.order_number" class="form-control" placeholder="RM251025ABCDE" required>
+                <input id="track-number" v-model="form.order_number" class="form-control" placeholder="RAB251025ABCDE" required>
             </div>
             <div>
                 <label class="form-label" for="track-phone">Mobile used at checkout</label>

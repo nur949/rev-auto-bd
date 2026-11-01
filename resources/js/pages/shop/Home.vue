@@ -17,16 +17,33 @@
         </div>
 
         <template v-else>
-            <section class="rm-hero" aria-roledescription="carousel" aria-label="Featured" @mouseenter="paused = true" @mouseleave="paused = false">
-                <div class="rm-hero-track" :style="{ transform: `translateX(-${active * 100}%)` }">
+            <section
+                ref="hero"
+                class="rm-hero"
+                :class="{ 'is-dragging': dragging }"
+                aria-roledescription="carousel"
+                aria-label="Featured"
+                @mouseenter="hovering = true"
+                @mouseleave="hovering = false"
+                @focusin="focused = true"
+                @focusout="onHeroFocusOut"
+                @keydown.left.prevent="go(active - 1)"
+                @keydown.right.prevent="go(active + 1)"
+                @pointerdown="dragStart"
+                @pointermove="dragMove"
+                @pointerup="dragEnd"
+                @pointercancel="dragEnd"
+                @click.capture="swallowClickAfterDrag"
+            >
+                <div class="rm-hero-track" :style="{ transform: `translateX(calc(${-active * 100}% + ${dragOffset}px))` }" :aria-live="autoplay && !isPaused ? 'off' : 'polite'">
                     <template v-if="!data.banners.length">
-                        <div v-for="(slide, index) in defaultSlides" :key="slide.link" class="rm-hero-slide rm-hero-split" :aria-hidden="index !== active">
+                        <div v-for="(slide, index) in defaultSlides" :key="slide.link" class="rm-hero-slide rm-hero-split" :class="{ 'is-active': index === active }" :aria-hidden="index !== active">
                             <div class="rm-hero-copy">
                                 <h2>{{ slide.title }}</h2>
                                 <p>{{ slide.text }}</p>
                                 <RouterLink :to="slide.link" class="btn btn-primary" :tabindex="index === active ? undefined : -1">{{ slide.cta }}</RouterLink>
                             </div>
-                            <img :src="slide.image" alt="" :loading="index ? 'lazy' : 'eager'" :fetchpriority="index ? 'auto' : 'high'">
+                            <img :src="slide.image" alt="" :loading="loadingFor(index)" :fetchpriority="index ? 'auto' : 'high'" draggable="false">
                         </div>
                     </template>
                     <component
@@ -41,71 +58,28 @@
                     >
                         <picture>
                             <source v-if="banner.mobile_image" media="(max-width: 767px)" :srcset="banner.mobile_image">
-                            <img :src="banner.image" :alt="banner.title" :loading="index ? 'lazy' : 'eager'" :fetchpriority="index ? 'auto' : 'high'">
+                            <img :src="banner.image" :alt="banner.title" :loading="loadingFor(index)" :fetchpriority="index ? 'auto' : 'high'" draggable="false">
                         </picture>
                     </component>
                 </div>
                 <template v-if="slideCount > 1">
                     <button class="rm-hero-nav prev" aria-label="Previous slide" @click="go(active - 1)"><i class="ti ti-chevron-left"></i></button>
                     <button class="rm-hero-nav next" aria-label="Next slide" @click="go(active + 1)"><i class="ti ti-chevron-right"></i></button>
-                    <div class="rm-hero-dots">
-                        <button
-                            v-for="index in slideCount"
-                            :key="index"
-                            :class="{ active: index - 1 === active }"
-                            :aria-label="`Show slide ${index}`"
-                            :aria-current="index - 1 === active"
-                            @click="go(index - 1)"
-                        ></button>
+                    <div v-if="autoplay" class="rm-hero-progress" aria-hidden="true">
+                        <span :key="`${active}-${restarts}`" :class="{ 'is-paused': isPaused }" @animationend="go(active + 1, false)"></span>
                     </div>
                 </template>
             </section>
 
-            <section class="rm-section">
-                <div class="rm-section-head">
-                    <h1 class="rm-section-title">Shop by category</h1>
-                    <div class="rm-section-tools">
-                        <button class="rm-icon-btn" aria-label="Previous categories" @click="slideCategories(-1)"><i class="ti ti-chevron-left"></i></button>
-                        <button class="rm-icon-btn" aria-label="Next categories" @click="slideCategories(1)"><i class="ti ti-chevron-right"></i></button>
-                    </div>
-                </div>
-                <div
-                    ref="categoryTrack"
-                    class="rm-cat-track"
-                    aria-roledescription="carousel"
-                    aria-label="Categories"
-                    @mouseenter="categoriesPaused = true"
-                    @mouseleave="categoriesPaused = false"
-                    @focusin="categoriesPaused = true"
-                    @focusout="categoriesPaused = false"
-                    @touchstart.passive="categoriesPaused = true"
-                >
-                    <RouterLink v-for="category in data.categories" :key="category.id" :to="`/category/${category.slug}`" class="rm-cat">
-                        <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
-                        <strong>{{ category.name }}</strong>
-                    </RouterLink>
-                </div>
-            </section>
+            <CategoryStrip v-if="data.categories.length" :categories="data.categories" />
 
-            <section v-if="data.deals.length" class="rm-section">
-                <div class="rm-section-head">
-                    <h2 class="rm-section-title">Price drops</h2>
-                    <RouterLink :to="{ path: '/shop', query: { on_sale: '1', sort: 'discount' } }" class="rm-link">Everything on sale</RouterLink>
-                </div>
-                <div class="rm-deals">
-                    <div v-for="product in data.deals" :key="product.id" class="rm-deal">
-                        <RouterLink :to="`/product/${product.slug}`" tabindex="-1" aria-hidden="true" @click="rememberProduct(product)">
-                            <img :src="product.image || placeholder" alt="" loading="lazy" @error="onImageError">
-                        </RouterLink>
-                        <RouterLink :to="`/product/${product.slug}`" class="rm-deal-name" @click="rememberProduct(product)">{{ product.name }}</RouterLink>
-                        <div class="rm-deal-price">
-                            <span class="rm-price">{{ money(product.price) }}</span>
-                            <span class="rm-was">{{ money(product.regular_price) }}</span>
-                            <span class="rm-off ms-1">{{ product.discount_percent }}% off</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <ProductRail
+                v-if="data.deals.length"
+                title="Deals"
+                :link="dealsLink"
+                link-text="All deals"
+                :products="data.deals"
+            />
 
             <ProductRail
                 v-for="section in data.sections"
@@ -114,19 +88,23 @@
                 :link="`/category/${section.category.slug}`"
                 :products="section.products"
             >
-                <template #before>
+                <template v-if="section.promos?.length" #before>
                     <CategoryPromos :category="section.category" :promos="section.promos" :highlight="section.highlight" />
                 </template>
             </ProductRail>
 
+            <ProductRail v-if="recent.length" title="Recently viewed" :products="recent" />
+
             <section v-if="data.brands.length" class="rm-section">
                 <div class="rm-section-head">
-                    <h2 class="rm-section-title">Brands we stock</h2>
+                    <h2 class="rm-section-title">Shop by brand</h2>
                     <RouterLink to="/brands" class="rm-link">All brands</RouterLink>
                 </div>
-                <div class="rm-brand-index">
-                    <RouterLink v-for="brand in data.brands" :key="brand.id" :to="`/brand/${brand.slug}`">
-                        {{ brand.name }}<small>{{ brand.products_count }}</small>
+                <div class="rm-brand-tiles">
+                    <RouterLink v-for="brand in data.brands" :key="brand.id" :to="`/brand/${brand.slug}`" class="rm-brand-tile">
+                        <img v-if="brand.logo" :src="brand.logo" :alt="brand.name" loading="lazy">
+                        <span v-else class="rm-brand-word" aria-hidden="true">{{ brand.name }}</span>
+                        <small>{{ brand.products_count }} {{ brand.products_count === 1 ? 'product' : 'products' }}</small>
                     </RouterLink>
                 </div>
             </section>
@@ -135,83 +113,143 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import api from '@/api';
 import CategoryPromos from '@/components/CategoryPromos.vue';
+import CategoryStrip from '@/components/CategoryStrip.vue';
 import ProductRail from '@/components/ProductRail.vue';
-import { money, onImageError, placeholder } from '@/utils/format';
-import { rememberProduct } from '@/utils/preview';
+import { recentProducts } from '@/utils/recent';
 
 const router = useRouter();
 const loading = ref(true);
 const failed = ref(false);
 const data = ref({ banners: [], categories: [], deals: [], sections: [], brands: [] });
+const recent = ref(recentProducts());
+const dealsLink = '/shop?on_sale=1&sort=discount';
+const hero = ref(null);
 const active = ref(0);
-const paused = ref(false);
-const categoryTrack = ref(null);
-let timer = null;
-let categoryTimer = null;
+const hovering = ref(false);
+const focused = ref(false);
+const inView = ref(true);
+const pageHidden = ref(document.hidden);
+const dragging = ref(false);
+const dragOffset = ref(0);
+const restarts = ref(0);
+const autoplay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SWIPE_DISTANCE = 50;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragAxis = null;
+let suppressClick = false;
+let observer = null;
 
-// Shown until the admin uploads banners. Photos are Rev Auto BD's own, links go to real categories.
+// Shown until the admin uploads banners; each slide links to a real category.
 const defaultSlides = [
     {
-        title: 'Brighter nights on the road',
-        text: 'LED headlight bulbs, fog lamps and cabin strips that fit most cars sold in Bangladesh.',
-        cta: 'Shop lighting',
-        image: '/images/banners/led-and-lighting.jpg',
-        link: '/category/led-and-lighting',
-    },
-    {
-        title: 'Engine oil, filters and fluids',
-        text: 'Mobil, Liqui Moly, Champion and Toyota genuine oils, plus coolant and brake fluid.',
-        cta: 'Shop performance',
+        title: 'Engine oil and fluids',
+        text: 'Shell and Liqui Moly engine oil, additives and fuel system cleaners.',
+        cta: 'Shop oils and fluids',
         image: '/images/banners/performance.jpg',
-        link: '/category/performance',
+        link: '/category/oils-fluids',
     },
     {
         title: 'Wash, polish, protect',
-        text: 'Shampoo, wax, scratch removers and the cloths to use them with. Delivered to your door.',
+        text: 'Soft99 and Bullsone shampoo, wax and glass coating. Delivered to your door.',
         cta: 'Shop car care',
         image: '/images/banners/car-care.jpg',
         link: '/category/car-care',
     },
     {
-        title: 'A cabin built for traffic',
-        text: 'Seat cushions, organisers and steering covers for the long drive home.',
-        cta: 'Shop interior',
+        title: 'Air, cabin and oil filters',
+        text: 'Denso and Denckermann filters, including Toyota and hybrid fitments.',
+        cta: 'Shop filters',
         image: '/images/banners/car-interior.jpg',
-        link: '/category/car-interior',
+        link: '/category/filter',
     },
 ];
 
-const categoriesPaused = ref(false);
 const slideCount = computed(() => data.value.banners.length || defaultSlides.length);
 
-function go(index) {
+// The progress bar is the autoplay clock: it stops whenever the visitor is reading, interacting or looking elsewhere.
+const isPaused = computed(() => hovering.value || focused.value || dragging.value || !inView.value || pageHidden.value);
+
+// A manual change restarts the countdown so the next slide never arrives a second after a click.
+function go(index, manual = true) {
     active.value = (index + slideCount.value) % slideCount.value;
+
+    if (manual) {
+        restarts.value++;
+    }
 }
 
-// Moves one tile at a time and wraps around at either end.
-function slideCategories(direction) {
-    const track = categoryTrack.value;
-    const tile = track?.firstElementChild;
+// The current and next slide load straight away, so moving forward never shows an empty frame.
+function loadingFor(index) {
+    return index === active.value || index === (active.value + 1) % slideCount.value ? 'eager' : 'lazy';
+}
 
-    if (!tile) {
+function onHeroFocusOut(event) {
+    if (!hero.value?.contains(event.relatedTarget)) {
+        focused.value = false;
+    }
+}
+
+// Touch and pen only: the slide follows the finger, and a vertical swipe is left to the page scroll.
+function dragStart(event) {
+    if (event.pointerType === 'mouse' || slideCount.value < 2) {
         return;
     }
 
-    const step = tile.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
-    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-    const atStart = track.scrollLeft <= 4;
+    dragStartX = event.clientX;
+    dragStartY = event.clientY;
+    dragAxis = null;
+    dragging.value = true;
+}
 
-    if (direction > 0 && atEnd) {
-        track.scrollTo({ left: 0, behavior: 'smooth' });
-    } else if (direction < 0 && atStart) {
-        track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
-    } else {
-        track.scrollBy({ left: direction * step, behavior: 'smooth' });
+function dragMove(event) {
+    if (!dragging.value) {
+        return;
     }
+
+    const dx = event.clientX - dragStartX;
+    const dy = event.clientY - dragStartY;
+
+    if (!dragAxis && Math.abs(dx) + Math.abs(dy) > 8) {
+        dragAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+
+    if (dragAxis === 'x') {
+        dragOffset.value = dx;
+    } else if (dragAxis === 'y') {
+        dragging.value = false;
+    }
+}
+
+function dragEnd() {
+    if (!dragging.value) {
+        return;
+    }
+
+    const dx = dragOffset.value;
+    dragging.value = false;
+    dragOffset.value = 0;
+
+    if (Math.abs(dx) > SWIPE_DISTANCE) {
+        suppressClick = true;
+        go(active.value + (dx < 0 ? 1 : -1));
+    }
+}
+
+function swallowClickAfterDrag(event) {
+    if (suppressClick) {
+        suppressClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }
+}
+
+function onVisibilityChange() {
+    pageHidden.value = document.hidden;
 }
 
 function followBanner(event, banner) {
@@ -237,25 +275,18 @@ async function load() {
 }
 
 onMounted(async () => {
+    document.addEventListener('visibilitychange', onVisibilityChange);
     await load();
+    await nextTick();
 
-    timer = setInterval(() => {
-        if (!paused.value && slideCount.value > 1 && !document.hidden) {
-            go(active.value + 1);
-        }
-    }, 6000);
-
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        categoryTimer = setInterval(() => {
-            if (!categoriesPaused.value && !document.hidden) {
-                slideCategories(1);
-            }
-        }, 3500);
+    if (hero.value && 'IntersectionObserver' in window) {
+        observer = new IntersectionObserver(([entry]) => (inView.value = entry.isIntersecting), { threshold: 0.4 });
+        observer.observe(hero.value);
     }
 });
 
 onBeforeUnmount(() => {
-    clearInterval(timer);
-    clearInterval(categoryTimer);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    observer?.disconnect();
 });
 </script>

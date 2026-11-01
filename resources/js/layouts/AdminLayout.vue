@@ -6,7 +6,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <h1 class="navbar-brand navbar-brand-autodark">
-                    <RouterLink to="/admin" class="rm-logo text-white fs-2"><i class="ti ti-steering-wheel text-primary"></i> Rev<span>Mart</span></RouterLink>
+                    <RouterLink to="/admin" class="rm-logo text-white fs-2"><i class="ti ti-steering-wheel text-primary"></i> Rev Auto <span>BD</span></RouterLink>
                 </h1>
                 <div class="collapse navbar-collapse" :class="{ show: open }">
                     <ul class="navbar-nav pt-lg-3">

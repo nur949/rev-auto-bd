@@ -20,7 +20,7 @@
                 </button>
             </form>
 
-            <p v-if="isDev" class="rm-summary-note mt-3 mb-0">Local demo: admin@revmart.test or customer@revmart.test, password "password".</p>
+            <p v-if="isDev" class="rm-summary-note mt-3 mb-0">Local demo: admin@revautobd.test or customer@revautobd.test, password "password".</p>
 
             <p class="rm-auth-switch">
                 New here? <RouterLink :to="{ name: 'register', query: $route.query }" class="rm-link">Create an account</RouterLink>
