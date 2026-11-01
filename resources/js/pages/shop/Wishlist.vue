@@ -36,7 +36,7 @@ const products = ref([]);
 const visible = computed(() => products.value.filter((product) => wishlist.has(product.id)));
 
 onMounted(() => {
-    document.title = 'Wishlist - RevMart';
+    document.title = 'Wishlist - Rev Auto BD';
 });
 
 wishlist.load().then((items) => {

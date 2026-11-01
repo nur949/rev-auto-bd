@@ -16,6 +16,6 @@
 import { onMounted } from 'vue';
 
 onMounted(() => {
-    document.title = 'Page not found - RevMart';
+    document.title = 'Page not found - Rev Auto BD';
 });
 </script>

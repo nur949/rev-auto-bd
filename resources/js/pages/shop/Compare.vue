@@ -136,7 +136,7 @@ function addToCart(product) {
 }
 
 onMounted(() => {
-    document.title = 'Compare products - RevMart';
+    document.title = 'Compare products - Rev Auto BD';
     load();
 });
 </script>

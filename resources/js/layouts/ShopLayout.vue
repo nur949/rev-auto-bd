@@ -10,7 +10,7 @@
         <header class="rm-header">
             <div class="container-xl">
                 <div class="rm-header-main">
-                    <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></RouterLink>
+                    <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev Auto <span>BD</span></RouterLink>
 
                     <form class="rm-search" role="search" @submit.prevent="search">
                         <input v-model="query" type="search" placeholder="Search by product name or SKU" aria-label="Search products">
@@ -46,7 +46,7 @@
 
                 <div class="rm-mobile-head">
                     <button class="rm-action" aria-label="Open menu" @click="drawer = true"><i class="ti ti-menu-2"></i></button>
-                    <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></RouterLink>
+                    <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev Auto <span>BD</span></RouterLink>
                     <button class="rm-action" :aria-label="`Open cart, ${cart.count} items`" @click="cart.openDrawer()">
                         <i class="ti ti-shopping-cart"></i><span v-if="cart.count" class="rm-dot">{{ cart.count }}</span>
                     </button>
@@ -90,7 +90,7 @@
             <div class="container-xl">
                 <div class="rm-footer-grid">
                     <div>
-                        <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></RouterLink>
+                        <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev Auto <span>BD</span></RouterLink>
                         <p class="mt-2 mb-0" style="max-width: 38ch">Car accessories, care products, lubricants and spare parts. We call to confirm every order, and you pay the rider when it arrives.</p>
                         <address>
                             Dhaka, Bangladesh<br>
@@ -125,7 +125,7 @@
                 </div>
 
                 <div class="rm-footer-bar">
-                    <span>&copy; {{ year }} RevMart</span>
+                    <span>&copy; {{ year }} Rev Auto BD</span>
                     <span>Developed by Fara IT Fusion Ltd.</span>
                 </div>
             </div>
@@ -142,7 +142,7 @@
         <div v-if="drawer" class="rm-backdrop" @click="drawer = false"></div>
         <aside class="rm-drawer" :class="{ open: drawer }" :aria-hidden="!drawer" :inert="drawer ? null : ''" aria-label="Menu">
             <div class="rm-drawer-head">
-                <span class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev<span>Mart</span></span>
+                <span class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev Auto <span>BD</span></span>
                 <button class="rm-icon-btn" aria-label="Close menu" @click="drawer = false"><i class="ti ti-x"></i></button>
             </div>
             <div class="rm-drawer-body" @click="closeDrawerOnLink">

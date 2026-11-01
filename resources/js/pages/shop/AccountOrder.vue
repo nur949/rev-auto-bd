@@ -24,7 +24,7 @@ const router = useRouter();
 const order = ref(null);
 
 onMounted(() => {
-    document.title = `Order ${route.params.number} - RevMart`;
+    document.title = `Order ${route.params.number} - Rev Auto BD`;
 });
 
 api.get(`/account/orders/${route.params.number}`)

@@ -329,7 +329,7 @@ async function loadContext() {
         }
     }
 
-    document.title = `${heading.value} - RevMart`;
+    document.title = `${heading.value} - Rev Auto BD`;
 }
 
 async function loadProducts() {

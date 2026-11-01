@@ -58,7 +58,7 @@ async function track() {
 }
 
 onMounted(() => {
-    document.title = 'Track an order - RevMart';
+    document.title = 'Track an order - Rev Auto BD';
 });
 
 if (form.order_number && form.phone) {

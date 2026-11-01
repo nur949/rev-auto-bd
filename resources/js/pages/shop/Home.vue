@@ -153,7 +153,7 @@ const categoryTrack = ref(null);
 let timer = null;
 let categoryTimer = null;
 
-// Shown until the admin uploads banners. Photos are RevMart's own, links go to real categories.
+// Shown until the admin uploads banners. Photos are Rev Auto BD's own, links go to real categories.
 const defaultSlides = [
     {
         title: 'Brighter nights on the road',
@@ -228,7 +228,7 @@ async function load() {
     try {
         const response = await api.get('/home');
         data.value = response.data;
-        document.title = 'RevMart - Car accessories and parts, cash on delivery';
+        document.title = 'Rev Auto BD - Car accessories and parts, cash on delivery';
     } catch {
         failed.value = true;
     } finally {

@@ -178,6 +178,6 @@ async function placeOrder() {
 }
 
 onMounted(() => {
-    document.title = 'Checkout - RevMart';
+    document.title = 'Checkout - Rev Auto BD';
 });
 </script>

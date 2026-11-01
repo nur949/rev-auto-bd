@@ -238,7 +238,7 @@ async function load() {
     if (preview) {
         product.value = { ...preview, images: [] };
         activeImage.value = preview.image || placeholder;
-        document.title = `${preview.name} - RevMart`;
+        document.title = `${preview.name} - Rev Auto BD`;
         loading.value = false;
     }
 
@@ -248,7 +248,7 @@ async function load() {
         related.value = data.related;
         canReview.value = data.can_review;
         activeImage.value = data.data.image || placeholder;
-        document.title = `${data.data.name} - RevMart`;
+        document.title = `${data.data.name} - Rev Auto BD`;
     } catch {
         router.replace({ name: 'not-found', params: { pathMatch: route.path.substring(1).split('/') } });
     } finally {

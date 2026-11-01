@@ -65,6 +65,6 @@ async function submit() {
 }
 
 onMounted(() => {
-    document.title = 'Sign in - RevMart';
+    document.title = 'Sign in - Rev Auto BD';
 });
 </script>

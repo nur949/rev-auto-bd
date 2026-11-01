@@ -128,7 +128,7 @@ a { text-underline-offset: 2px; }
 /* ---------- Banners ---------- */
 .rm-hero { position: relative; border-radius: var(--rm-radius); overflow: hidden; background: var(--rm-tint); margin-bottom: 2rem; }
 .rm-hero-track { display: flex; transition: transform 500ms ease; }
-.rm-hero-slide { flex: 0 0 100%; display: block; aspect-ratio: 1440 / 480; }
+.rm-hero-slide { flex: 0 0 100%; display: block; aspect-ratio: 1950 / 784; }
 .rm-hero-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rm-hero-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); aspect-ratio: auto; height: 380px; background: var(--rm-ink); }
 .rm-hero-split img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
@@ -384,7 +384,7 @@ a { text-underline-offset: 2px; }
     .rm-hero-nav { display: none; }
     .rm-section-tools .rm-icon-btn { width: 44px; height: 44px; }
     .rm-hero { margin-bottom: 1.5rem; }
-    .rm-hero-slide { aspect-ratio: 4 / 3; }
+    .rm-hero-slide { aspect-ratio: 1950 / 784; }
     .rm-footer-grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-top: 2rem; }
     .rm-footer { margin-top: 2rem; }
     .rm-grid-list .rm-card-media { width: 110px; padding: .4rem; }
@@ -597,3 +597,7 @@ a { text-underline-offset: 2px; }
     .pagination .page-link { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
     .rm-qty-sm button { width: 44px; height: 44px; }
 }
+
+/* Rev Auto BD banners are designed at 1950x784 with copy and a button baked in, so the slider keeps that ratio
+   on every screen and never crops them. The text-and-photo fallback slide sizes itself. */
+.rm-hero-slide.rm-hero-split { aspect-ratio: auto; }

@@ -30,6 +30,6 @@ try {
 }
 
 onMounted(() => {
-    document.title = 'Order placed - RevMart';
+    document.title = 'Order placed - Rev Auto BD';
 });
 </script>

@@ -109,7 +109,7 @@ async function saveProfile() {
 }
 
 onMounted(() => {
-    document.title = 'My account - RevMart';
+    document.title = 'My account - Rev Auto BD';
 });
 
 load();

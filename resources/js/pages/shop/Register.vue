@@ -76,6 +76,6 @@ async function submit() {
 }
 
 onMounted(() => {
-    document.title = 'Create an account - RevMart';
+    document.title = 'Create an account - Rev Auto BD';
 });
 </script>

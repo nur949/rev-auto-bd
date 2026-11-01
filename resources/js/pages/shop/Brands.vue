@@ -46,7 +46,7 @@ const groups = computed(() => {
 });
 
 onMounted(async () => {
-    document.title = 'Brands - RevMart';
+    document.title = 'Brands - Rev Auto BD';
 
     try {
         const { data } = await api.get('/brands');

@@ -76,6 +76,6 @@ function clearCart() {
 }
 
 onMounted(() => {
-    document.title = 'Your cart - RevMart';
+    document.title = 'Your cart - Rev Auto BD';
 });
 </script>
