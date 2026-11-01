@@ -16,17 +16,12 @@
                 <span class="rm-catc-media">
                     <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
                 </span>
-                <span class="rm-catc-name">
-                    {{ category.name }}
-                    <i class="ti ti-arrow-right" aria-hidden="true"></i>
-                </span>
+                <span class="rm-catc-name">{{ category.name }}</span>
             </RouterLink>
         </div>
 
-        <template v-if="scrollable">
-            <button class="rm-catc-nav prev" aria-label="Previous categories" @click="step(-1)"><i class="ti ti-chevron-left"></i></button>
-            <button class="rm-catc-nav next" aria-label="Next categories" @click="step(1)"><i class="ti ti-chevron-right"></i></button>
-        </template>
+        <button class="rm-catc-nav prev" aria-label="Previous categories" :disabled="!scrollable" @click="step(-1)"><i class="ti ti-chevron-left"></i></button>
+        <button class="rm-catc-nav next" aria-label="Next categories" :disabled="!scrollable" @click="step(1)"><i class="ti ti-chevron-right"></i></button>
     </section>
 </template>
 
