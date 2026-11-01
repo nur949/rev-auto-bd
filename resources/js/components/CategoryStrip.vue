@@ -1,35 +1,32 @@
 <template>
-    <section class="rm-section">
-        <div class="rm-section-head">
-            <h1 class="rm-section-title">{{ title }}</h1>
-            <div class="rm-section-tools">
-                <RouterLink to="/shop" class="rm-link">All products</RouterLink>
-                <template v-if="isCarousel">
-                    <button class="rm-icon-btn rm-rail-nav" aria-label="Previous categories" :disabled="atStart" @click="scroll(-1)"><i class="ti ti-chevron-left"></i></button>
-                    <button class="rm-icon-btn rm-rail-nav" aria-label="Next categories" :disabled="atEnd" @click="scroll(1)"><i class="ti ti-chevron-right"></i></button>
-                </template>
-            </div>
-        </div>
+    <section
+        class="rm-section rm-catc"
+        aria-roledescription="carousel"
+        aria-labelledby="home-categories"
+        @mouseenter="hovering = true"
+        @mouseleave="hovering = false"
+        @focusin="focused = true"
+        @focusout="focused = false"
+        @touchstart.passive="touched = true"
+    >
+        <h2 id="home-categories" class="visually-hidden">Shop by category</h2>
 
-        <div
-            ref="track"
-            class="rm-cats"
-            :class="isCarousel ? 'is-carousel' : 'is-grid'"
-            :style="{ '--cat-columns': Math.min(categories.length, perRow) }"
-            @scroll.passive="measure"
-        >
-            <RouterLink v-for="category in categories" :key="category.id" :to="`/category/${category.slug}`" class="rm-cat-tile">
-                <span class="rm-cat-media">
+        <div ref="track" class="rm-catc-track" @scroll.passive="measure">
+            <RouterLink v-for="category in categories" :key="category.id" :to="`/category/${category.slug}`" class="rm-catc-tile">
+                <span class="rm-catc-media">
                     <img :src="category.image || placeholder" alt="" loading="lazy" @error="onImageError">
                 </span>
-                <span class="rm-cat-body">
-                    <strong>{{ category.name }}</strong>
-                    <small v-if="childNames(category)">{{ childNames(category) }}</small>
-                    <small v-else-if="category.products_count">{{ category.products_count }} {{ category.products_count === 1 ? 'product' : 'products' }}</small>
+                <span class="rm-catc-name">
+                    {{ category.name }}
+                    <i class="ti ti-arrow-right" aria-hidden="true"></i>
                 </span>
-                <i class="ti ti-arrow-right rm-cat-go" aria-hidden="true"></i>
             </RouterLink>
         </div>
+
+        <template v-if="scrollable">
+            <button class="rm-catc-nav prev" aria-label="Previous categories" @click="step(-1)"><i class="ti ti-chevron-left"></i></button>
+            <button class="rm-catc-nav next" aria-label="Next categories" @click="step(1)"><i class="ti ti-chevron-right"></i></button>
+        </template>
     </section>
 </template>
 
@@ -39,65 +36,65 @@ import { onImageError, placeholder } from '@/utils/format';
 
 const props = defineProps({
     categories: { type: Array, required: true },
-    title: { type: String, default: 'Shop by category' },
 });
 
-// How many tiles one row holds before the strip turns into a carousel. Phones show a 2 x 2 block first.
-const BREAKPOINTS = [
-    { query: '(min-width: 1200px)', perRow: 6 },
-    { query: '(min-width: 768px)', perRow: 4 },
-    { query: '(min-width: 0px)', perRow: 4 },
-];
+const AUTOPLAY_MS = 3500;
 
 const track = ref(null);
-const perRow = ref(6);
-const atStart = ref(true);
-const atEnd = ref(false);
+const scrollable = ref(false);
+const hovering = ref(false);
+const focused = ref(false);
+const touched = ref(false);
+const autoplay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timer = null;
 
-const isCarousel = computed(() => props.categories.length > perRow.value);
-
-function readPerRow() {
-    perRow.value = BREAKPOINTS.find((point) => window.matchMedia(point.query).matches).perRow;
-}
-
-function childNames(category) {
-    const children = category.children || [];
-
-    if (!children.length) {
-        return '';
-    }
-
-    return children.slice(0, 3).map((child) => child.name).join(', ') + (children.length > 3 ? ' and more' : '');
-}
+// Once the visitor swipes, the strip stops moving on its own so it never fights their finger.
+const isPaused = computed(() => hovering.value || focused.value || touched.value);
 
 function measure() {
     const el = track.value;
+    scrollable.value = !!el && el.scrollWidth > el.clientWidth + 4;
+}
 
-    if (!el) {
+// One tile per step, wrapping at both ends so the arrows and autoplay never dead-end.
+function step(direction) {
+    const el = track.value;
+    const tile = el?.firstElementChild;
+
+    if (!tile) {
         return;
     }
 
-    atStart.value = el.scrollLeft <= 4;
-    atEnd.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-}
+    const distance = tile.getBoundingClientRect().width + parseFloat(getComputedStyle(el).columnGap || 0);
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    const atStart = el.scrollLeft <= 4;
 
-function scroll(direction) {
-    track.value?.scrollBy({ left: direction * track.value.clientWidth * 0.9, behavior: 'smooth' });
+    if (direction > 0 && atEnd) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+    } else if (direction < 0 && atStart) {
+        el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+    } else {
+        el.scrollBy({ left: direction * distance, behavior: 'smooth' });
+    }
 }
-
-function onResize() {
-    readPerRow();
-    nextTick(measure);
-}
-
-readPerRow();
 
 onMounted(() => {
     measure();
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', measure);
+
+    if (autoplay) {
+        timer = setInterval(() => {
+            if (scrollable.value && !isPaused.value && !document.hidden) {
+                step(1);
+            }
+        }, AUTOPLAY_MS);
+    }
 });
 
-onBeforeUnmount(() => window.removeEventListener('resize', onResize));
+onBeforeUnmount(() => {
+    window.removeEventListener('resize', measure);
+    clearInterval(timer);
+});
 
 watch(() => props.categories, () => nextTick(measure));
 </script>

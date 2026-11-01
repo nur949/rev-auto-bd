@@ -18,6 +18,7 @@
 
         <template v-else>
             <section
+                v-if="data.banners.length"
                 ref="hero"
                 class="rm-hero"
                 :class="{ 'is-dragging': dragging }"
@@ -36,16 +37,6 @@
                 @click.capture="swallowClickAfterDrag"
             >
                 <div class="rm-hero-track" :style="{ transform: `translateX(calc(${-active * 100}% + ${dragOffset}px))` }" :aria-live="autoplay && !isPaused ? 'off' : 'polite'">
-                    <template v-if="!data.banners.length">
-                        <div v-for="(slide, index) in defaultSlides" :key="slide.link" class="rm-hero-slide rm-hero-split" :class="{ 'is-active': index === active }" :aria-hidden="index !== active">
-                            <div class="rm-hero-copy">
-                                <h2>{{ slide.title }}</h2>
-                                <p>{{ slide.text }}</p>
-                                <RouterLink :to="slide.link" class="btn btn-primary" :tabindex="index === active ? undefined : -1">{{ slide.cta }}</RouterLink>
-                            </div>
-                            <img :src="slide.image" alt="" :loading="loadingFor(index)" :fetchpriority="index ? 'auto' : 'high'" draggable="false">
-                        </div>
-                    </template>
                     <component
                         :is="banner.link ? 'a' : 'div'"
                         v-for="(banner, index) in data.banners"
@@ -144,32 +135,8 @@ let dragAxis = null;
 let suppressClick = false;
 let observer = null;
 
-// Shown until the admin uploads banners; each slide links to a real category.
-const defaultSlides = [
-    {
-        title: 'Engine oil and fluids',
-        text: 'Shell and Liqui Moly engine oil, additives and fuel system cleaners.',
-        cta: 'Shop oils and fluids',
-        image: '/images/banners/performance.jpg',
-        link: '/category/oils-fluids',
-    },
-    {
-        title: 'Wash, polish, protect',
-        text: 'Soft99 and Bullsone shampoo, wax and glass coating. Delivered to your door.',
-        cta: 'Shop car care',
-        image: '/images/banners/car-care.jpg',
-        link: '/category/car-care',
-    },
-    {
-        title: 'Air, cabin and oil filters',
-        text: 'Denso and Denckermann filters, including Toyota and hybrid fitments.',
-        cta: 'Shop filters',
-        image: '/images/banners/car-interior.jpg',
-        link: '/category/filter',
-    },
-];
-
-const slideCount = computed(() => data.value.banners.length || defaultSlides.length);
+// The slider only shows the banners uploaded in the admin.
+const slideCount = computed(() => data.value.banners.length);
 
 // The progress bar is the autoplay clock: it stops whenever the visitor is reading, interacting or looking elsewhere.
 const isPaused = computed(() => hovering.value || focused.value || dragging.value || !inView.value || pageHidden.value);
