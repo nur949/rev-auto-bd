@@ -48,7 +48,7 @@ class AdminApiTest extends TestCase
 
         $response = $this->post('/api/v1/admin/products', [
             'name' => 'LED Headlight H4',
-            'sku' => 'RAB-LED-1',
+            'sku' => 'RM-LED-1',
             'category_id' => $category->id,
             'regular_price' => 2500,
             'sale_price' => 2200,
@@ -61,7 +61,7 @@ class AdminApiTest extends TestCase
 
         $response->assertCreated()->assertJsonPath('data.price', 2200)->assertJsonCount(1, 'data.images');
 
-        $product = Product::firstWhere('sku', 'RAB-LED-1');
+        $product = Product::firstWhere('sku', 'RM-LED-1');
         Storage::disk('public')->assertExists(str_replace('storage/', '', $product->image));
     }
 
