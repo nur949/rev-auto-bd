@@ -134,7 +134,7 @@
 
                 <div v-else-if="!products.length && !loading && category && !activeChips.length" class="rm-empty">
                     <h2>{{ category.name }} is being stocked</h2>
-                    <p>We are adding products to this category. Call 09610-000000 if you need something from it today.</p>
+                    <p>We are adding products to this category. Call 01878-740480 if you need something from it today.</p>
                     <RouterLink to="/shop" class="btn btn-dark">Browse all products</RouterLink>
                 </div>
 

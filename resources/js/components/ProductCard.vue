@@ -41,7 +41,7 @@
                     <button aria-label="One more" :disabled="quantity >= maxQuantity" @click="changeQuantity(1)"><i class="ti ti-plus"></i></button>
                 </div>
                 <button v-else-if="product.has_price" class="rm-cart-btn" @click="addToCart"><i class="ti ti-shopping-cart-plus"></i>Add to cart</button>
-                <a v-else href="tel:09610000000" class="rm-cart-btn is-call"><i class="ti ti-phone"></i>Call to order</a>
+                <a v-else href="tel:+8801878740480" class="rm-cart-btn is-call"><i class="ti ti-phone"></i>Call to order</a>
             </div>
         </div>
     </article>

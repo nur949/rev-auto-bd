@@ -74,7 +74,7 @@
 
                     <div v-if="!product.has_price" class="rm-pdp-price">
                         <span class="rm-price-ask">Call for price</span>
-                        <span class="rm-qty-note mb-0">We are updating this price. Call <a href="tel:09610000000">09610-000000</a> and we will quote you.</span>
+                        <span class="rm-qty-note mb-0">We are updating this price. Call <a href="tel:+8801878740480">01878-740480</a> and we will quote you.</span>
                     </div>
                     <div v-else class="rm-pdp-price">
                         <span class="rm-price">{{ money(product.price) }}</span>
@@ -95,7 +95,7 @@
                         <button class="btn btn-primary" @click="addToCart"><i class="ti ti-shopping-cart-plus me-1"></i>Add to cart</button>
                         <button class="btn btn-outline-dark" @click="buyNow">Buy now</button>
                     </div>
-                    <a v-else-if="product.in_stock" href="tel:09610000000" class="btn btn-dark mb-3">Call to order</a>
+                    <a v-else-if="product.in_stock" href="tel:+8801878740480" class="btn btn-dark mb-3">Call to order</a>
                     <div v-else class="alert alert-warning">This item is out of stock right now. Save it to your wishlist and check back soon.</div>
 
                     <p v-if="product.in_stock && product.has_price && quantity >= maxQuantity" class="rm-qty-note">
@@ -111,7 +111,8 @@
                             <i class="ti" :class="wishlist.has(product.id) ? 'ti-heart-filled' : 'ti-heart'"></i>{{ wishlist.has(product.id) ? 'Saved to wishlist' : 'Add to wishlist' }}
                         </button>
                         <button class="rm-link-btn" @click="share"><i class="ti ti-share"></i>Share</button>
-                        <a href="tel:09610000000" class="rm-link-btn"><i class="ti ti-phone"></i>Order by phone</a>
+                        <a href="tel:+8801878740480" class="rm-link-btn"><i class="ti ti-phone"></i>Order by phone</a>
+                        <a :href="`https://wa.me/8801878740480?text=${encodeURIComponent(`I want to order: ${product.name}`)}`" target="_blank" rel="noopener" class="rm-link-btn"><i class="ti ti-brand-whatsapp"></i>Order on WhatsApp</a>
                     </div>
 
                     <div v-if="product.has_price" class="rm-ship-calc">
@@ -150,7 +151,7 @@
             <ul class="rm-assure">
                 <li><i class="ti ti-truck-delivery"></i><div><strong>Delivery all over Bangladesh</strong><span>Inside Dhaka {{ money(shippingZones.inside_dhaka.cost) }}, near Dhaka {{ money(shippingZones.nearby_dhaka.cost) }}, elsewhere {{ money(shippingZones.outside_dhaka.cost) }}. Free over {{ money(freeShippingOver) }}.</span></div></li>
                 <li><i class="ti ti-cash"></i><div><strong>Cash on delivery</strong><span>We call to confirm your order, and you pay the rider when it arrives.</span></div></li>
-                <li><i class="ti ti-phone"></i><div><strong>Not sure it fits?</strong><span>Call <a href="tel:09610000000">09610-000000</a>, 10am to 10pm, before you order.</span></div></li>
+                <li><i class="ti ti-phone"></i><div><strong>Not sure it fits?</strong><span>Call <a href="tel:+8801878740480">01878-740480</a>, 10am to 10pm, before you order.</span></div></li>
             </ul>
 
             <div id="reviews" class="rm-tabs" role="tablist">

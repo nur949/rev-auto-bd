@@ -1,22 +1,15 @@
 <template>
     <div class="rm-shop" :class="{ 'has-buybar': $route.name === 'product' }">
-        <div class="rm-topline">
-            <div class="container-xl">
-                <span><i class="ti ti-truck-delivery"></i>Cash on delivery all over Bangladesh. Free delivery over {{ money(freeShippingOver) }}.</span>
-                <span class="rm-topline-links">
-                    <RouterLink to="/track-order"><i class="ti ti-map-pin"></i>Track order</RouterLink>
-                </span>
-            </div>
-        </div>
-
         <header class="rm-header">
             <div class="container-xl">
                 <div class="rm-header-main">
-                    <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev Auto <span>BD</span></RouterLink>
+                    <RouterLink to="/" class="rm-logo"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96"></RouterLink>
 
                     <SearchBox variant="rm-search-main" placeholder="Search engine oil, filters, car care..." />
 
                     <div class="rm-actions">
+                        <RouterLink to="/track-order" class="rm-action"><i class="ti ti-map-pin"></i><span class="rm-label rm-label-stack"><small>Your order</small>Track order</span></RouterLink>
+
                         <div v-if="auth.isLoggedIn" class="position-relative" @mouseleave="accountOpen = false">
                             <button class="rm-action" :aria-expanded="accountOpen" @click="accountOpen = !accountOpen">
                                 <i class="ti ti-user"></i><span class="rm-label rm-label-stack"><small>Hello</small>{{ firstName }}</span>
@@ -41,7 +34,7 @@
 
                 <div class="rm-mobile-head">
                     <button class="rm-action" aria-label="Open menu" @click="drawer = true"><i class="ti ti-menu-2"></i></button>
-                    <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev Auto <span>BD</span></RouterLink>
+                    <RouterLink to="/" class="rm-logo"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96"></RouterLink>
                     <button class="rm-action" :aria-label="`Open cart, ${cart.count} items`" @click="cart.openDrawer()">
                         <i class="ti ti-shopping-cart"></i><span v-if="cart.count" :key="cartBumps" class="rm-dot" :class="{ 'is-bumped': cartBumps }">{{ cart.count }}</span>
                     </button>
@@ -74,13 +67,7 @@
 
                     <div class="rm-nav-fixed">
                         <div class="rm-nav-item"><RouterLink to="/brands" class="rm-nav-link">Brands</RouterLink></div>
-                        <div class="rm-nav-item"><RouterLink :to="{ path: '/shop', query: { on_sale: '1' } }" class="rm-nav-link rm-nav-sale" :class="{ 'is-current': $route.name === 'shop' && $route.query.on_sale }" active-class="" exact-active-class=""><i class="ti ti-discount"></i>On sale</RouterLink></div>
                     </div>
-
-                    <a href="tel:09610000000" class="rm-hotline">
-                        <i class="ti ti-phone-call"></i>
-                        <span class="rm-label-stack"><small>Hotline, 10am to 10pm</small>09610-000000</span>
-                    </a>
                 </nav>
             </div>
         </header>
@@ -93,11 +80,12 @@
             <div class="container-xl">
                 <div class="rm-footer-grid">
                     <div>
-                        <RouterLink to="/" class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev Auto <span>BD</span></RouterLink>
+                        <RouterLink to="/" class="rm-logo rm-logo-footer"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96" loading="lazy"></RouterLink>
                         <p class="mt-2 mb-0" style="max-width: 38ch">Car accessories, care products, lubricants and spare parts. We call to confirm every order, and you pay the rider when it arrives.</p>
                         <address>
                             Dhaka, Bangladesh<br>
-                            <a href="tel:09610000000">09610-000000</a>, 10am to 10pm<br>
+                            <a href="tel:+8801878740480">01878-740480</a>, 10am to 10pm<br>
+                            <a href="https://wa.me/8801878740480" target="_blank" rel="noopener">WhatsApp 01878-740480</a><br>
                             <a href="mailto:support@revautobd.test">support@revautobd.test</a>
                         </address>
                     </div>
@@ -144,7 +132,7 @@
         <div v-if="drawer" class="rm-backdrop" @click="drawer = false"></div>
         <aside class="rm-drawer" :class="{ open: drawer }" :aria-hidden="!drawer" :inert="drawer ? null : ''" aria-label="Menu">
             <div class="rm-drawer-head">
-                <span class="rm-logo"><i class="ti ti-steering-wheel"></i>Rev Auto <span>BD</span></span>
+                <span class="rm-logo"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96"></span>
                 <button class="rm-icon-btn" aria-label="Close menu" @click="drawer = false"><i class="ti ti-x"></i></button>
             </div>
             <div class="rm-drawer-body" @click="closeDrawerOnLink">
