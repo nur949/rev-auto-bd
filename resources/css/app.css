@@ -899,3 +899,6 @@ a { text-underline-offset: 2px; }
     .rm-catc-name { padding: .5rem .35rem .6rem; font-size: .78rem; }
     .rm-catc-nav { display: none; }
 }
+/* The trust bar now opens the footer on every page. */
+.rm-footer .rm-trust { margin: 2.5rem 0 0; }
+@media (max-width: 575px) { .rm-footer .rm-trust { margin-top: 1.75rem; } }

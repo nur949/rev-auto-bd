@@ -64,13 +64,6 @@
 
             <CategoryStrip v-if="data.categories.length" :categories="data.categories" />
 
-            <section class="rm-trust" aria-label="Ordering from Rev Auto BD">
-                <div><i class="ti ti-cash" aria-hidden="true"></i><p><strong>Cash on delivery</strong><span>Check it at your door, then pay</span></p></div>
-                <div><i class="ti ti-truck-delivery" aria-hidden="true"></i><p><strong>Delivery {{ money(shippingZones.inside_dhaka.cost) }} in Dhaka</strong><span>{{ money(shippingZones.outside_dhaka.cost) }} anywhere else in Bangladesh</span></p></div>
-                <div><i class="ti ti-rosette-discount-check" aria-hidden="true"></i><p><strong>Genuine brands</strong><span>Shell, Liqui Moly, Denso, Soft99 and more</span></p></div>
-                <a href="https://wa.me/8801878740480" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><p><strong>WhatsApp 01878-740480</strong><span>Ask before you order, 10am to 10pm</span></p></a>
-            </section>
-
             <ProductRail
                 v-if="data.deals.length"
                 title="Deals"
@@ -118,9 +111,7 @@ import api from '@/api';
 import CategoryPromos from '@/components/CategoryPromos.vue';
 import CategoryStrip from '@/components/CategoryStrip.vue';
 import ProductRail from '@/components/ProductRail.vue';
-import { money } from '@/utils/format';
 import { recentProducts } from '@/utils/recent';
-import { shippingZones } from '@/utils/shop';
 
 const router = useRouter();
 const loading = ref(true);
