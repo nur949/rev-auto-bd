@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css">
-<link rel="stylesheet" href="{{ asset('admin/admin.css') }}?v={{ filemtime(public_path('admin/admin.css')) }}">
+<link rel="stylesheet" href="{{ asset('panel-assets/admin.css') }}?v={{ filemtime(public_path('panel-assets/admin.css')) }}">
 </head>
 <body>
 <div class="login-shell">
@@ -59,6 +59,6 @@
         </div>
     </main>
 </div>
-<script src="{{ asset('admin/admin.js') }}?v={{ filemtime(public_path('admin/admin.js')) }}"></script>
+<script src="{{ asset('panel-assets/admin.js') }}?v={{ filemtime(public_path('panel-assets/admin.js')) }}"></script>
 </body>
 </html>
