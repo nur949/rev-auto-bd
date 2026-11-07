@@ -54,4 +54,4 @@ The seeder needs `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
 
 PHP 8.3, Laravel 13, Sanctum, MySQL, Vue 3, Pinia, Vite, Tabler.
 
-Developed by Fara IT Fusion Ltd.
+Developed by Nur.
