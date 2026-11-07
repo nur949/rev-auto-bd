@@ -826,3 +826,12 @@ a { text-underline-offset: 2px; }
 .rm-social a { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 .85rem; border: 1px solid var(--rm-line-strong); border-radius: 6px; color: var(--rm-ink); font-size: .84rem; font-weight: 600; text-decoration: none; transition: border-color 200ms ease, color 200ms ease; }
 .rm-social a:hover { border-color: #1877f2; color: #1877f2; }
 .rm-social i { font-size: 1.15rem; color: #1877f2; }
+
+/* ---------- Logo ---------- */
+/* The supplied logo, redrawn as a car mark beside its wordmark so the name stays legible at header size. */
+.rm-logo { display: inline-flex; align-items: center; flex-shrink: 0; text-decoration: none; }
+.rm-logo img { display: block; width: auto; height: 42px; max-width: 100%; }
+.rm-logo-footer img { height: 34px; }
+.rm-mobile-head .rm-logo img, .rm-drawer-head .rm-logo img { height: 28px; }
+.rm-logo-admin img { height: 28px; }
+@media (max-width: 1199px) { .rm-header-main .rm-logo img { height: 36px; } }
