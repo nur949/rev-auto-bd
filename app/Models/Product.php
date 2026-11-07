@@ -12,8 +12,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'category_id', 'brand_id', 'name', 'slug', 'sku', 'regular_price', 'sale_price', 'stock',
-    'short_description', 'description', 'image', 'is_featured', 'is_active',
+    'category_id', 'brand_id', 'name', 'subtitle', 'badge', 'slug', 'sku', 'regular_price', 'sale_price', 'stock',
+    'short_description', 'description', 'image', 'video_url', 'colors', 'sizes', 'is_featured', 'is_active',
+    'is_hot_deal', 'is_flash_sale', 'is_new_arrival', 'is_best_seller', 'is_premium', 'is_wholesale',
+    'is_imported', 'is_made_in_bd', 'is_gift_idea',
 ])]
 class Product extends Model
 {
@@ -39,6 +41,18 @@ class Product extends Model
             'rating' => 'float',
             'reviews_count' => 'integer',
             'is_featured' => 'boolean',
+            'colors' => 'array',
+            'sizes' => 'array',
+            'views' => 'integer',
+            'is_hot_deal' => 'boolean',
+            'is_flash_sale' => 'boolean',
+            'is_new_arrival' => 'boolean',
+            'is_best_seller' => 'boolean',
+            'is_premium' => 'boolean',
+            'is_wholesale' => 'boolean',
+            'is_imported' => 'boolean',
+            'is_made_in_bd' => 'boolean',
+            'is_gift_idea' => 'boolean',
             'is_active' => 'boolean',
         ];
     }

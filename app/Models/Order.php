@@ -11,8 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'user_id', 'order_number', 'customer_name', 'phone', 'email', 'address', 'city',
-    'shipping_zone', 'note', 'subtotal', 'shipping_cost', 'total', 'status', 'payment_method',
+    'user_id', 'customer_id', 'order_number', 'customer_name', 'phone', 'email', 'address', 'city',
+    'shipping_zone', 'note', 'subtotal', 'shipping_cost', 'discount', 'coupon_code', 'total', 'status',
+    'payment_method', 'ip', 'device_id', 'courier_name', 'consignment_id', 'tracking_code', 'courier_status',
 ])]
 class Order extends Model
 {
@@ -30,7 +31,9 @@ class Order extends Model
             'status' => OrderStatus::class,
             'subtotal' => 'integer',
             'shipping_cost' => 'integer',
+            'discount' => 'integer',
             'total' => 'integer',
+            'assigned_at' => 'datetime',
         ];
     }
 
@@ -48,6 +51,32 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * @return BelongsTo<Customer, $this>
+     */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * The call center agent the order is assigned to.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    /**
+     * @return HasMany<OrderComment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(OrderComment::class)->latest();
     }
 
     /**

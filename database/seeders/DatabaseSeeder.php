@@ -35,6 +35,9 @@ class DatabaseSeeder extends Seeder
                 CategorySeeder::class,
                 ProductSeeder::class,
                 BrandSeeder::class,
+                AdminAccessSeeder::class,
+                StoreSettingsSeeder::class,
+                CustomerBackfillSeeder::class,
             ]);
 
             return;
@@ -55,6 +58,9 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ProductSeeder::class,
             BrandSeeder::class,
+            AdminAccessSeeder::class,
+            StoreSettingsSeeder::class,
+            CustomerBackfillSeeder::class,
         ]);
 
         $products = Product::all();
