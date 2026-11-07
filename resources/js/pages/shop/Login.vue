@@ -52,7 +52,7 @@ async function submit() {
 
     try {
         await auth.login(form);
-        router.push(route.query.redirect || (auth.isAdmin ? '/admin' : '/account'));
+        router.push(route.query.redirect || '/account');
     } catch (error) {
         errors.value = fieldErrors(error);
 

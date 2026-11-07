@@ -2,4 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::view('/{any?}', 'app')->where('any', '^(?!api|storage|images|build|up).*$')->name('spa');
+require __DIR__.'/admin.php';
+
+Route::view('/{any?}', 'app')->where('any', '^(?!api|admin|storage|images|build|up).*$')->name('spa');

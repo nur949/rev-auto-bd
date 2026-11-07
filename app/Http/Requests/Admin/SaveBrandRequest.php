@@ -13,7 +13,7 @@ class SaveBrandRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return (bool) $this->user()?->is_admin;
+        return (bool) $this->user()?->canSection('brands');
     }
 
     /**
@@ -30,7 +30,7 @@ class SaveBrandRequest extends FormRequest
             'slug' => ['nullable', 'string', 'max:140', 'alpha_dash', Rule::unique('brands')->ignore($brandId)],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 }

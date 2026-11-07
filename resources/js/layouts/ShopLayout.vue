@@ -15,7 +15,7 @@
                                 <i class="ti ti-user"></i><span class="rm-label rm-label-stack"><small>Hello</small>{{ firstName }}</span>
                             </button>
                             <div v-if="accountOpen" class="rm-dropdown" style="left: auto; right: 0" @click="accountOpen = false">
-                                <RouterLink v-if="auth.isAdmin" to="/admin">Admin panel</RouterLink>
+                                <a v-if="auth.isAdmin" href="/admin">Admin panel</a>
                                 <RouterLink to="/account">My orders</RouterLink>
                                 <RouterLink to="/wishlist">Wishlist</RouterLink>
                                 <a href="#" @click.prevent="logout">Sign out</a>
@@ -165,7 +165,7 @@
                 </template>
                 <div class="rm-drawer-row"><RouterLink to="/brands">Brands</RouterLink></div>
                 <div class="rm-drawer-row"><RouterLink to="/track-order">Track an order</RouterLink></div>
-                <div v-if="auth.isAdmin" class="rm-drawer-row"><RouterLink to="/admin">Admin panel</RouterLink></div>
+                <div v-if="auth.isAdmin" class="rm-drawer-row"><a href="/admin">Admin panel</a></div>
                 <div v-if="auth.isLoggedIn" class="rm-drawer-row"><a href="#" @click.prevent="logout">Sign out</a></div>
             </div>
         </aside>

@@ -12,7 +12,6 @@ use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
@@ -60,7 +59,7 @@ class OrderController extends Controller
                 'city' => $data['district'],
                 'shipping_zone' => $zone->value,
                 'user_id' => $request->user('sanctum')?->id,
-                'order_number' => 'RAB'.now()->format('ymd').strtoupper(Str::random(5)),
+                'order_number' => Order::generateNumber(),
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shipping,
                 'total' => $subtotal + $shipping,
