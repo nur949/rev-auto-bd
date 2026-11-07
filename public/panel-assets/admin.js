@@ -109,6 +109,12 @@
             openComments(commentsButton);
         }
 
+        const fraudButton = event.target.closest('[data-fraud-url]');
+
+        if (fraudButton) {
+            openFraudCheck(fraudButton);
+        }
+
         const copyButton = event.target.closest('[data-copy]');
 
         if (copyButton) {
@@ -263,6 +269,126 @@
                 button.disabled = false;
             });
     }, true);
+
+    /* Fraud check. Server values only reach the page through textContent and a fixed logo whitelist. */
+    const fraudModalEl = document.getElementById('fraudModal');
+    const knownLogos = ['steadfast', 'pathao', 'redx', 'paperfly', 'parceldex', 'courierfast'];
+
+    const logoSrc = (slug) => {
+        const base = fraudModalEl.dataset.logoBase;
+        const key = String(slug ?? '').toLowerCase();
+
+        return knownLogos.includes(key) ? `${base}/${key}.png` : `${base}/generic.svg`;
+    };
+
+    const fraudMessage = (body, text, tone) => {
+        const box = document.createElement('div');
+        box.className = tone ? `alert alert-${tone} mb-0` : 'text-secondary text-center py-4';
+        box.textContent = text;
+        body.replaceChildren(box);
+    };
+
+    const cell = (tag, text, className) => {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        if (className) {
+            node.className = className;
+        }
+
+        return node;
+    };
+
+    const fraudRow = (row, isSummary) => {
+        const tr = document.createElement('tr');
+        const logoCell = document.createElement('td');
+
+        if (isSummary) {
+            tr.className = 'fw-bold';
+        } else {
+            const img = document.createElement('img');
+            img.src = logoSrc(row.slug);
+            img.alt = '';
+            img.height = 24;
+            img.loading = 'lazy';
+            logoCell.append(img);
+        }
+
+        tr.append(
+            logoCell,
+            cell('td', isSummary ? 'All couriers' : String(row.name ?? '')),
+            cell('td', String(Number(row.total) || 0), 'num'),
+            cell('td', String(Number(row.success) || 0), 'num text-success'),
+            cell('td', String(Number(row.cancelled) || 0), 'num text-danger'),
+            cell('td', `${Number(row.ratio) || 0}%`, 'num'),
+        );
+
+        return tr;
+    };
+
+    const fraudTable = (data) => {
+        const table = document.createElement('table');
+        table.className = 'table table-vcenter card-table mb-0';
+        const headRow = document.createElement('tr');
+        headRow.append(
+            cell('th', '', 'w-1'),
+            cell('th', 'Courier'),
+            cell('th', 'Total', 'num'),
+            cell('th', 'Delivered', 'num'),
+            cell('th', 'Cancelled', 'num'),
+            cell('th', 'Success', 'num'),
+        );
+        const thead = document.createElement('thead');
+        thead.append(headRow);
+        const tbody = document.createElement('tbody');
+        data.rows.forEach((row) => tbody.append(fraudRow(row, false)));
+        if (data.summary) {
+            tbody.append(fraudRow(data.summary, true));
+        }
+        table.append(thead, tbody);
+        const wrap = document.createElement('div');
+        wrap.className = 'table-responsive';
+        wrap.append(table);
+
+        return wrap;
+    };
+
+    const openFraudCheck = (button) => {
+        if (! fraudModalEl) {
+            return;
+        }
+
+        const body = fraudModalEl.querySelector('[data-fraud-body]');
+        fraudModalEl.querySelector('[data-fraud-phone]').textContent = button.dataset.fraudPhone ?? '';
+        fraudMessage(body, 'Checking courier history...');
+        window.bootstrap.Modal.getOrCreateInstance(fraudModalEl).show();
+
+        fetch(button.dataset.fraudUrl, { headers: { Accept: 'application/json' } })
+            .then((response) => {
+                if (response.status === 429) {
+                    return { ok: false, message: 'Too many checks. Wait a minute and try again.' };
+                }
+
+                return response.ok ? response.json() : Promise.reject(response);
+            })
+            .then((data) => {
+                if (! data.ok) {
+                    fraudMessage(body, String(data.message ?? 'The check failed.'), 'danger');
+
+                    return;
+                }
+
+                const rows = Array.isArray(data.rows) ? data.rows : [];
+
+                if (! rows.length && ! data.summary) {
+                    fraudMessage(body, 'No courier history for this number yet.', 'info');
+
+                    return;
+                }
+
+                body.replaceChildren(fraudTable({ rows, summary: data.summary }));
+            })
+            .catch(() => fraudMessage(body, 'Could not run the check. Try again.', 'danger'));
+    };
 
     refreshSelection();
 })();

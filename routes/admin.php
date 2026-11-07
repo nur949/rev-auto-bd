@@ -16,6 +16,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('orders/bulk-status', [Admin\OrderController::class, 'bulkStatus'])->name('orders.bulk-status');
         Route::post('orders/bulk-assign', [Admin\OrderController::class, 'bulkAssign'])->name('orders.bulk-assign');
         Route::post('orders/bulk-block', [Admin\BlockController::class, 'bulkBlock'])->name('orders.bulk-block');
+        Route::post('orders/send-courier', [Admin\CourierController::class, 'send'])->middleware('throttle:20,1')->name('orders.send-courier');
+        Route::get('orders/fraud-check', [Admin\CourierController::class, 'fraudCheck'])->middleware('throttle:30,1')->name('orders.fraud-check');
         Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
         Route::get('orders/{order}/invoice', [Admin\OrderController::class, 'invoice'])->name('orders.invoice');
         Route::post('orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');

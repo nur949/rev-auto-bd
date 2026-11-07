@@ -3,12 +3,18 @@
 @php
     use App\Enums\OrderStatus;
     use App\Enums\ShippingZone;
+    use App\Http\Controllers\Admin\CourierController;
     use App\Http\Controllers\Admin\OrderController;
     use App\Models\Customer;
     use App\Support\Money;
 
     $user = auth()->user();
     $zone = ShippingZone::tryFrom((string) $order->shipping_zone);
+    $canBook = $user->hasPerm('orders-status-change')
+        && ! $order->consignment_id
+        && ! in_array($order->status, [OrderStatus::Cancelled, OrderStatus::Returned, OrderStatus::Delivered], true);
+    $couriers = $canBook ? CourierController::available() : [];
+    $trackingUrl = $order->consignment_id ? CourierController::trackingUrl($order) : null;
 @endphp
 
 @section('title', 'Order '.$order->order_number)
@@ -34,6 +40,9 @@
                 <a href="tel:{{ $order->phone }}" class="btn btn-outline-secondary">
                     @include('admin.partials.icon', ['name' => 'phone', 'size' => 16])<span class="ms-1">Call</span>
                 </a>
+                <button type="button" class="btn btn-outline-secondary" data-fraud-url="{{ route('admin.orders.fraud-check', ['phone' => $order->phone]) }}" data-fraud-phone="{{ $order->phone }}">
+                    @include('admin.partials.icon', ['name' => 'shield', 'size' => 16])<span class="ms-1">Fraud check</span>
+                </button>
                 @if($user->hasPerm('orders-invoice-print'))
                     <a href="{{ route('admin.orders.invoice', $order) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary">
                         @include('admin.partials.icon', ['name' => 'printer', 'size' => 16])<span class="ms-1">Invoice</span>
@@ -132,6 +141,48 @@
             </div>
         @endif
 
+        @if($order->consignment_id || $couriers !== [])
+            <div class="card mb-3">
+                <div class="card-header"><h2 class="card-title">Courier</h2></div>
+                <div class="card-body">
+                    @if($order->consignment_id)
+                        <dl class="row mb-0 small">
+                            <dt class="col-5 text-secondary fw-normal">Courier</dt>
+                            <dd class="col-7">{{ ucfirst((string) $order->courier_name) }}</dd>
+                            <dt class="col-5 text-secondary fw-normal">Consignment</dt>
+                            <dd class="col-7 text-break-all">{{ $order->consignment_id }}</dd>
+                            <dt class="col-5 text-secondary fw-normal">Tracking code</dt>
+                            <dd class="col-7 text-break-all">{{ $order->tracking_code ?? 'None' }}</dd>
+                            @if($order->courier_status)
+                                <dt class="col-5 text-secondary fw-normal">Courier status</dt>
+                                <dd class="col-7">{{ Str::headline($order->courier_status) }}</dd>
+                            @endif
+                        </dl>
+                        @if($trackingUrl)
+                            <a href="{{ $trackingUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary mt-3">
+                                @include('admin.partials.icon', ['name' => 'external', 'size' => 16])<span class="ms-1">Open tracking page</span>
+                            </a>
+                        @endif
+                    @else
+                        <form method="POST" action="{{ route('admin.orders.send-courier') }}" data-confirm="Book order {{ $order->order_number }} with the selected courier? It moves to Shipped.">
+                            @csrf
+                            <input type="hidden" name="ids[]" value="{{ $order->id }}">
+                            <label class="form-label" for="courier">Send this order to</label>
+                            <div class="d-flex gap-2">
+                                <select id="courier" name="courier" class="form-select" required>
+                                    @foreach($couriers as $slug => $courier)
+                                        <option value="{{ $slug }}">{{ $courier->label() }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="btn btn-primary">Send</button>
+                            </div>
+                            <div class="form-hint">Collects {{ Money::bdt($order->total) }} on delivery. Run a fraud check first if unsure.</div>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @endif
+
         @if($user->hasPerm('callcenter-assign'))
             @php $agents = OrderController::agents(); @endphp
             <div class="card mb-3">
@@ -219,4 +270,5 @@
 </div>
 
 @include('admin.orders.partials.comment-modal')
+@include('admin.orders.partials.fraud-modal')
 @endsection

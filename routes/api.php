@@ -19,6 +19,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::post('orders', [V1\OrderController::class, 'store'])->middleware('throttle:20,1')->name('orders.store');
     Route::get('orders/track', [V1\OrderController::class, 'track'])->middleware('throttle:30,1')->name('orders.track');
+    Route::post('coupons/check', [V1\OrderController::class, 'coupon'])->middleware('throttle:20,1')->name('coupons.check');
+    Route::post('checkout/draft', V1\CheckoutDraftController::class)->middleware('throttle:30,1')->name('checkout.draft');
+    Route::get('pages/{slug}', [V1\PageController::class, 'show'])->where('slug', '[A-Za-z0-9-]+')->name('pages.show');
+    Route::get('landing/{slug}', [V1\PageController::class, 'landing'])->where('slug', '[A-Za-z0-9-]+')->middleware('throttle:60,1')->name('landing.show');
 
     Route::middleware('throttle:10,1')->group(function () {
         Route::post('auth/register', [V1\AuthController::class, 'register'])->name('auth.register');

@@ -3,7 +3,7 @@
         <header class="rm-header">
             <div class="container-xl">
                 <div class="rm-header-main">
-                    <RouterLink to="/" class="rm-logo"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96"></RouterLink>
+                    <RouterLink to="/" class="rm-logo"><img :src="store.logo" :alt="store.name" width="658" height="96"></RouterLink>
 
                     <SearchBox variant="rm-search-main" placeholder="Search engine oil, filters, car care..." />
 
@@ -34,7 +34,7 @@
 
                 <div class="rm-mobile-head">
                     <button class="rm-action" aria-label="Open menu" @click="drawer = true"><i class="ti ti-menu-2"></i></button>
-                    <RouterLink to="/" class="rm-logo"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96"></RouterLink>
+                    <RouterLink to="/" class="rm-logo"><img :src="store.logo" :alt="store.name" width="658" height="96"></RouterLink>
                     <button class="rm-action" :aria-label="`Open cart, ${cart.count} items`" @click="cart.openDrawer()">
                         <i class="ti ti-shopping-cart"></i><span v-if="cart.count" :key="cartBumps" class="rm-dot" :class="{ 'is-bumped': cartBumps }">{{ cart.count }}</span>
                     </button>
@@ -82,22 +82,21 @@
                     <div><i class="ti ti-cash" aria-hidden="true"></i><p><strong>Cash on delivery</strong><span>Check it at your door, then pay</span></p></div>
                     <div><i class="ti ti-truck-delivery" aria-hidden="true"></i><p><strong>Delivery {{ money(shippingZones.inside_dhaka.cost) }} in Dhaka</strong><span>{{ money(shippingZones.outside_dhaka.cost) }} anywhere else in Bangladesh</span></p></div>
                     <div><i class="ti ti-rosette-discount-check" aria-hidden="true"></i><p><strong>Genuine brands</strong><span>Shell, Liqui Moly, Denso, Soft99 and more</span></p></div>
-                    <a href="https://wa.me/8801878740480" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><p><strong>WhatsApp 01878-740480</strong><span>Ask before you order, 10am to 10pm</span></p></a>
+                    <a :href="whatsappLink()" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i><p><strong>WhatsApp {{ store.whatsapp_display }}</strong><span>Ask before you order, {{ store.office_hours }}</span></p></a>
                 </section>
 
                 <div class="rm-footer-grid">
                     <div>
-                        <RouterLink to="/" class="rm-logo rm-logo-footer"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96" loading="lazy"></RouterLink>
+                        <RouterLink to="/" class="rm-logo rm-logo-footer"><img :src="store.logo" :alt="store.name" width="658" height="96" loading="lazy"></RouterLink>
                         <p class="mt-2 mb-0" style="max-width: 38ch">Car accessories, care products, lubricants and spare parts. We call to confirm every order, and you pay the rider when it arrives.</p>
                         <address>
-                            220/2/A, Begum Rokeya Sarani, Metro Pillar 334, Agargaon, Taltola, Dhaka<br>
-                            <a href="tel:+8801878740480">01878-740480</a>, 10am to 10pm<br>
-                            <a href="https://wa.me/8801878740480" target="_blank" rel="noopener">WhatsApp 01878-740480</a><br>
-                            <a href="mailto:revautobd@gmail.com">revautobd@gmail.com</a>
+                            <template v-if="store.address">{{ store.address }}<br></template>
+                            <a :href="`tel:${store.hotline_tel}`">{{ store.hotline_display }}</a>, {{ store.office_hours }}<br>
+                            <a :href="whatsappLink()" target="_blank" rel="noopener">WhatsApp {{ store.whatsapp_display }}</a>
+                            <template v-if="store.email"><br><a :href="`mailto:${store.email}`">{{ store.email }}</a></template>
                         </address>
-                        <div class="rm-social" aria-label="Rev Auto BD on Facebook">
-                            <a href="https://www.facebook.com/share/1Deau3QhPw/" target="_blank" rel="noopener"><i class="ti ti-brand-facebook" aria-hidden="true"></i>Facebook page 1</a>
-                            <a href="https://www.facebook.com/share/1F59oEyfMv/" target="_blank" rel="noopener"><i class="ti ti-brand-facebook" aria-hidden="true"></i>Facebook page 2</a>
+                        <div v-if="socialLinks.length" class="rm-social" :aria-label="`${store.name} on social media`">
+                            <a v-for="link in socialLinks" :key="link.url" :href="link.url" target="_blank" rel="noopener"><i class="ti" :class="link.icon" aria-hidden="true"></i>{{ link.label }}</a>
                         </div>
                     </div>
                     <div>
@@ -113,13 +112,14 @@
                             <li><RouterLink to="/track-order">Track an order</RouterLink></li>
                             <li><RouterLink to="/wishlist">Wishlist</RouterLink></li>
                             <li><RouterLink to="/cart">Cart</RouterLink></li>
+                            <li v-for="page in store.footer_pages" :key="page.slug"><RouterLink :to="`/page/${page.slug}`">{{ page.title }}</RouterLink></li>
                         </ul>
                     </div>
                     <div>
                         <h2>Delivery</h2>
                         <ul>
                             <li v-for="zone in shippingZones" :key="zone.label">{{ zone.label }}: {{ money(zone.cost) }}</li>
-                            <li>Free over {{ money(freeShippingOver) }}</li>
+                            <li v-if="freeShippingOver">Free over {{ money(freeShippingOver) }}</li>
                             <li>Payment: cash on delivery</li>
                         </ul>
                     </div>
@@ -143,7 +143,7 @@
         <div v-if="drawer" class="rm-backdrop" @click="drawer = false"></div>
         <aside class="rm-drawer" :class="{ open: drawer }" :aria-hidden="!drawer" :inert="drawer ? null : ''" aria-label="Menu">
             <div class="rm-drawer-head">
-                <span class="rm-logo"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96"></span>
+                <span class="rm-logo"><img :src="store.logo" :alt="store.name" width="658" height="96"></span>
                 <button class="rm-icon-btn" aria-label="Close menu" @click="drawer = false"><i class="ti ti-x"></i></button>
             </div>
             <div class="rm-drawer-body" @click="closeDrawerOnLink">
@@ -188,6 +188,22 @@ import { useQuickViewStore } from '@/stores/quickView';
 import { useWishlistStore } from '@/stores/wishlist';
 import { money } from '@/utils/format';
 import { freeShippingOver, shippingZones } from '@/utils/shop';
+import { store, whatsappLink } from '@/utils/store';
+
+const socialLabels = {
+    facebook: ['Facebook', 'ti-brand-facebook'],
+    facebook_secondary: ['Facebook', 'ti-brand-facebook'],
+    instagram: ['Instagram', 'ti-brand-instagram'],
+    youtube: ['YouTube', 'ti-brand-youtube'],
+    tiktok: ['TikTok', 'ti-brand-tiktok'],
+};
+const socialEntries = Object.entries(store.social || {}).filter(([key, url]) => socialLabels[key] && /^https:\/\//.test(url));
+const facebookCount = socialEntries.filter(([key]) => key.startsWith('facebook')).length;
+const socialLinks = socialEntries.map(([key, url], index) => ({
+    url,
+    icon: socialLabels[key][1],
+    label: key.startsWith('facebook') && facebookCount > 1 ? `Facebook page ${key === 'facebook' ? 1 : 2}` : socialLabels[key][0],
+}));
 
 const auth = useAuthStore();
 const cart = useCartStore();

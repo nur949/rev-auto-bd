@@ -75,7 +75,7 @@ const route = useRoute();
 const panel = ref(null);
 let opener = null;
 
-const remaining = computed(() => Math.max(0, freeShippingOver - cart.subtotal));
+const remaining = computed(() => (freeShippingOver === null ? 0 : Math.max(0, freeShippingOver - cart.subtotal)));
 
 watch(() => cart.drawerOpen, async (open) => {
     document.body.style.overflow = open ? 'hidden' : '';

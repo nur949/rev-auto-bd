@@ -1,18 +1,17 @@
 import DOMPurify from 'dompurify';
+import { store } from './store';
 
-/**
- * Mirrors config/shop.php. The server recalculates totals when an order is placed.
- */
-export const shippingZones = {
-    inside_dhaka: { label: 'Inside Dhaka', cost: 60 },
-    outside_dhaka: { label: 'Outside Dhaka', cost: 130 },
-};
+// Charges come from the admin settings. The server recalculates totals when an order is placed.
+export const shippingZones = store.shipping;
 
-export const freeShippingOver = 5000;
+// Null when the admin turned free delivery off.
+export const freeShippingOver = store.free_shipping_over || null;
 
-const insideDhakaDistricts = ['Dhaka'];
-// Mirrors config/shop.php: no district is charged the near-Dhaka rate any more.
-const nearbyDhakaDistricts = [];
+export function qualifiesForFreeShipping(subtotal) {
+    return freeShippingOver !== null && subtotal >= freeShippingOver;
+}
+
+const insideDhakaDistricts = store.inside_dhaka_districts;
 
 export const divisions = {
     Dhaka: ['Dhaka', 'Faridpur', 'Gazipur', 'Gopalganj', 'Kishoreganj', 'Madaripur', 'Manikganj', 'Munshiganj', 'Narayanganj', 'Narsingdi', 'Rajbari', 'Shariatpur', 'Tangail'],
@@ -31,11 +30,7 @@ export function zoneForDistrict(district) {
         return null;
     }
 
-    if (insideDhakaDistricts.includes(district)) {
-        return 'inside_dhaka';
-    }
-
-    return nearbyDhakaDistricts.includes(district) ? 'nearby_dhaka' : 'outside_dhaka';
+    return insideDhakaDistricts.includes(district) ? 'inside_dhaka' : 'outside_dhaka';
 }
 
 const DISTRICT_KEY = 'rm_district';
@@ -60,7 +55,7 @@ export function saveDistrict(district) {
 }
 
 export function shippingCost(zone, subtotal) {
-    if (subtotal >= freeShippingOver) {
+    if (qualifiesForFreeShipping(subtotal)) {
         return 0;
     }
 

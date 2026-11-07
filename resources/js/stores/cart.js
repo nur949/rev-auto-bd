@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { trackAddToCart } from '@/utils/track';
 
 const CART_KEY = 'rm_cart';
 
@@ -51,6 +52,10 @@ export const useCartStore = defineStore('cart', {
                 existing.quantity = Math.min(existing.quantity + quantity, max);
                 this.persist();
 
+                if (existing.quantity > before) {
+                    trackAddToCart(product, existing.quantity - before);
+                }
+
                 return existing.quantity - before;
             }
 
@@ -67,6 +72,7 @@ export const useCartStore = defineStore('cart', {
                 quantity: added,
             });
             this.persist();
+            trackAddToCart(product, added);
 
             return added;
         },

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { deviceId } from './utils/device';
 
 export const TOKEN_KEY = 'rm_token';
 
@@ -12,6 +13,12 @@ api.interceptors.request.use((config) => {
 
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    const device = deviceId();
+
+    if (device) {
+        config.headers['X-Device-Id'] = device;
     }
 
     return config;

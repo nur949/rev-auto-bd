@@ -17,6 +17,8 @@
 import { onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import OrderSummary from '@/components/OrderSummary.vue';
+import { store } from '@/utils/store';
+import { trackPurchase } from '@/utils/track';
 
 const route = useRoute();
 
@@ -30,6 +32,12 @@ try {
 }
 
 onMounted(() => {
-    document.title = 'Order placed - Rev Auto BD';
+    document.title = `Order placed - ${store.name}`;
+
+    // Counted once per order, even if the customer reloads this page.
+    if (order && sessionStorage.getItem('rm_tracked') !== order.order_number) {
+        trackPurchase(order);
+        sessionStorage.setItem('rm_tracked', order.order_number);
+    }
 });
 </script>

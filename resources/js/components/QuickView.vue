@@ -41,7 +41,7 @@
                     </div>
                     <button class="btn btn-primary flex-fill" @click="addToCart"><i class="ti ti-shopping-cart-plus me-1"></i>Add to cart</button>
                 </div>
-                <a v-else-if="product.in_stock" href="tel:+8801878740480" class="btn btn-outline-dark w-100">Call to order</a>
+                <a v-else-if="product.in_stock" :href="`tel:${store.hotline_tel}`" class="btn btn-outline-dark w-100">Call to order</a>
 
                 <div class="rm-qv-links">
                     <RouterLink :to="`/product/${product.slug}`" class="rm-link" @click="openFull">Full details</RouterLink>
@@ -57,6 +57,7 @@
 </template>
 
 <script setup>
+import { store } from '@/utils/store';
 import { computed, nextTick, ref, watch } from 'vue';
 import { maxFor, useCartStore } from '@/stores/cart';
 import { useQuickViewStore } from '@/stores/quickView';

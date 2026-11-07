@@ -49,9 +49,9 @@
                     <dt>Subtotal ({{ cart.count }} {{ cart.count === 1 ? 'item' : 'items' }})</dt>
                     <dd>{{ money(cart.subtotal) }}</dd>
                     <dt>Delivery</dt>
-                    <dd>{{ cart.subtotal >= freeShippingOver ? 'Free' : 'Added at checkout' }}</dd>
+                    <dd>{{ qualifiesForFreeShipping(cart.subtotal) ? 'Free' : 'Added at checkout' }}</dd>
                 </dl>
-                <p class="rm-summary-note">
+                <p v-if="freeShippingOver" class="rm-summary-note">
                     <template v-if="cart.subtotal < freeShippingOver">Add {{ money(freeShippingOver - cart.subtotal) }} more for free delivery.</template>
                     <template v-else>This order gets free delivery.</template>
                 </p>
@@ -65,7 +65,7 @@
 import { onMounted } from 'vue';
 import { maxFor, useCartStore } from '@/stores/cart';
 import { money, onImageError, placeholder } from '@/utils/format';
-import { freeShippingOver } from '@/utils/shop';
+import { freeShippingOver, qualifiesForFreeShipping } from '@/utils/shop';
 
 const cart = useCartStore();
 

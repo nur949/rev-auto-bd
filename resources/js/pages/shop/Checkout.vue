@@ -58,7 +58,7 @@
                         <li v-for="(zone, key) in shippingZones" :key="key" :class="{ active: deliveryZone === key }">
                             <i class="ti" :class="deliveryZone === key ? 'ti-circle-check-filled' : 'ti-circle'"></i>
                             <span class="flex-fill">{{ zone.label }}</span>
-                            <strong>{{ cart.subtotal >= freeShippingOver ? 'Free' : money(zone.cost) }}</strong>
+                            <strong>{{ qualifiesForFreeShipping(cart.subtotal) ? 'Free' : money(zone.cost) }}</strong>
                         </li>
                     </ul>
                     <p class="rm-summary-note mt-2 mb-0">
@@ -94,20 +94,36 @@
                         <strong>{{ money(item.price * item.quantity) }}</strong>
                     </li>
                 </ul>
+                <div class="rm-coupon">
+                    <label class="form-label small mb-1" for="co-coupon">Coupon code</label>
+                    <div v-if="coupon.applied" class="d-flex align-items-center justify-content-between gap-2 small">
+                        <span><strong>{{ coupon.applied }}</strong> applied, you save {{ money(coupon.discount) }}</span>
+                        <button type="button" class="btn btn-link btn-sm p-0" @click="removeCoupon">Remove</button>
+                    </div>
+                    <div v-else class="d-flex gap-2">
+                        <input id="co-coupon" v-model="coupon.code" class="form-control form-control-sm text-uppercase" :class="{ 'is-invalid': coupon.error }" maxlength="40" autocomplete="off" @keydown.enter.prevent="applyCoupon">
+                        <button type="button" class="btn btn-outline-dark btn-sm" :disabled="!coupon.code.trim() || coupon.checking" @click="applyCoupon">Apply</button>
+                    </div>
+                    <div v-if="coupon.error" class="text-danger small mt-1">{{ coupon.error }}</div>
+                </div>
                 <dl>
                     <dt>Subtotal</dt>
                     <dd>{{ money(cart.subtotal) }}</dd>
                     <dt>Delivery<small v-if="deliveryZone" class="d-block text-secondary fw-normal">{{ shippingZones[deliveryZone].label }}</small></dt>
                     <dd>{{ !deliveryZone ? 'Choose district' : shipping ? money(shipping) : 'Free' }}</dd>
+                    <template v-if="coupon.discount">
+                        <dt>Discount</dt>
+                        <dd class="text-success">-{{ money(coupon.discount) }}</dd>
+                    </template>
                     <dt class="rm-total">Total</dt>
-                    <dd class="rm-total">{{ money(cart.subtotal + shipping) }}</dd>
+                    <dd class="rm-total">{{ money(total) }}</dd>
                 </dl>
                 <p v-if="errors.items" class="text-danger small">{{ errors.items }}</p>
                 <button class="btn btn-primary w-100" :disabled="submitting">
                     <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>Place order
                 </button>
                 <p class="rm-summary-note mt-2 mb-0">
-                    {{ deliveryZone ? `You pay ${money(cart.subtotal + shipping)} in cash when the order arrives.` : 'Choose your district to see the delivery charge.' }}
+                    {{ deliveryZone ? `You pay ${money(total)} in cash when the order arrives.` : 'Choose your district to see the delivery charge.' }}
                 </p>
             </aside>
         </form>
@@ -122,7 +138,9 @@ import { useAuthStore } from '@/stores/auth';
 import { useCartStore } from '@/stores/cart';
 import { useToastStore } from '@/stores/toast';
 import { money, onImageError, placeholder } from '@/utils/format';
-import { divisions, freeShippingOver, saveDistrict, savedDistrict, shippingCost, shippingZones, zoneForDistrict } from '@/utils/shop';
+import { trackInitiateCheckout } from '@/utils/track';
+import { store } from '@/utils/store';
+import { divisions, qualifiesForFreeShipping, saveDistrict, savedDistrict, shippingCost, shippingZones, zoneForDistrict } from '@/utils/shop';
 
 const auth = useAuthStore();
 const cart = useCartStore();
@@ -144,17 +162,102 @@ const deliveryZone = computed(() => zoneForDistrict(form.district));
 watch(() => form.district, saveDistrict);
 const shipping = computed(() => (deliveryZone.value ? shippingCost(deliveryZone.value, cart.subtotal) : 0));
 
+const coupon = reactive({ code: '', applied: null, discount: 0, error: '', checking: false });
+const total = computed(() => Math.max(0, cart.subtotal + shipping.value - coupon.discount));
+
+// Set by a landing page so its offer price is honoured; the server checks the page is still live.
+const landing = (() => {
+    try {
+        return sessionStorage.getItem('rm_landing') || null;
+    } catch {
+        return null;
+    }
+})();
+
+async function applyCoupon() {
+    const code = coupon.code.trim().toUpperCase();
+
+    if (!code) {
+        return;
+    }
+
+    coupon.checking = true;
+    coupon.error = '';
+
+    try {
+        const { data } = await api.post('/coupons/check', { code, subtotal: cart.subtotal });
+        coupon.applied = data.code;
+        coupon.discount = data.discount;
+    } catch (error) {
+        coupon.error = errorMessage(error);
+    } finally {
+        coupon.checking = false;
+    }
+}
+
+function removeCoupon() {
+    coupon.applied = null;
+    coupon.discount = 0;
+    coupon.code = '';
+}
+
+// A coupon is worth a different amount once the cart changes, so it is checked again.
+watch(() => cart.subtotal, () => {
+    if (coupon.applied) {
+        const code = coupon.applied;
+        removeCoupon();
+        coupon.code = code;
+        coupon.error = 'Your cart changed. Apply the coupon again.';
+    }
+});
+
+// What the shopper has typed is saved quietly, so staff can call if they leave without ordering.
+const phonePattern = /^(\+?88)?01[3-9]\d{8}$/;
+let draftTimer = null;
+let lastDraft = '';
+
+function saveDraft() {
+    if (!phonePattern.test(form.phone.trim()) || !cart.items.length) {
+        return;
+    }
+
+    const payload = {
+        customer_name: form.customer_name || null,
+        phone: form.phone.trim(),
+        district: form.district || null,
+        address: form.address || null,
+        items: cart.items.map((item) => ({ product_id: item.id, quantity: item.quantity })),
+    };
+    const key = JSON.stringify(payload);
+
+    if (key === lastDraft) {
+        return;
+    }
+
+    lastDraft = key;
+    api.post('/checkout/draft', payload).catch(() => {});
+}
+
+watch(() => [form.customer_name, form.phone, form.district, form.address], () => {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraft, 1500);
+});
+
 async function placeOrder() {
     submitting.value = true;
     errors.value = {};
 
     try {
+        clearTimeout(draftTimer);
         const { data } = await api.post('/orders', {
             ...form,
+            coupon_code: coupon.applied,
+            landing,
             items: cart.items.map((item) => ({ product_id: item.id, quantity: item.quantity })),
         });
 
         sessionStorage.setItem('rm_last_order', JSON.stringify(data.data));
+        sessionStorage.removeItem('rm_landing');
         cart.clear();
         router.push({ name: 'order-success', params: { number: data.data.order_number } });
     } catch (error) {
@@ -173,6 +276,11 @@ async function placeOrder() {
             return;
         }
 
+        if (found.coupon_code) {
+            removeCoupon();
+            coupon.error = found.coupon_code;
+        }
+
         errors.value = found;
         toast.error(errorMessage(error));
         await nextTick();
@@ -183,6 +291,10 @@ async function placeOrder() {
 }
 
 onMounted(() => {
-    document.title = 'Checkout - Rev Auto BD';
+    document.title = `Checkout - ${store.name}`;
+
+    if (cart.items.length) {
+        trackInitiateCheckout(cart.items, cart.subtotal);
+    }
 });
 </script>

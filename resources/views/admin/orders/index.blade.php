@@ -2,6 +2,7 @@
 
 @php
     use App\Enums\OrderStatus;
+    use App\Http\Controllers\Admin\CourierController;
     use App\Models\Customer;
     use App\Support\Money;
 
@@ -10,6 +11,7 @@
     $keep = array_filter(['q' => $search, 'per_page' => $perPage !== $perPageOptions[0] ? $perPage : null]);
     $canBlock = $user->canSection('settings');
     $canBulk = $user->hasPerm('orders-status-change') || $agents->isNotEmpty() || $canBlock;
+    $couriers = $user->hasPerm('orders-status-change') ? CourierController::available() : [];
 @endphp
 
 @section('title', $title)
@@ -95,6 +97,15 @@
                         <button type="submit" class="btn btn-sm btn-primary">Apply</button>
                     </form>
                 @endif
+                @foreach($couriers as $slug => $courier)
+                    <form method="POST" action="{{ route('admin.orders.send-courier') }}" data-bulk data-confirm="Book {count} orders with {{ $courier->label() }}? Booked, cancelled, returned and delivered orders are skipped.">
+                        @csrf
+                        <input type="hidden" name="courier" value="{{ $slug }}">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            @include('admin.partials.icon', ['name' => 'truck', 'size' => 16])<span class="ms-1">Send to {{ $courier->label() }}</span>
+                        </button>
+                    </form>
+                @endforeach
                 @if($agents->isNotEmpty())
                     <form method="POST" action="{{ route('admin.orders.bulk-assign') }}" class="d-flex gap-2" data-bulk data-confirm="Update the agent on {count} orders?">
                         @csrf
@@ -206,6 +217,7 @@
                                             <a class="dropdown-item" href="{{ route('admin.orders.invoice', $order) }}" target="_blank" rel="noopener">Print invoice</a>
                                         @endif
                                         <a class="dropdown-item" href="tel:{{ $order->phone }}">Call customer</a>
+                                        <button type="button" class="dropdown-item" data-fraud-url="{{ route('admin.orders.fraud-check', ['phone' => $order->phone]) }}" data-fraud-phone="{{ $order->phone }}">Fraud check</button>
                                         @if($user->hasPerm('orders-delete'))
                                             <div class="dropdown-divider"></div>
                                             <form method="POST" action="{{ route('admin.orders.destroy', $order) }}" data-confirm="Delete order {{ $order->order_number }}? Its stock goes back on the shelf. This cannot be undone.">
@@ -249,4 +261,5 @@
 </div>
 
 @include('admin.orders.partials.comment-modal')
+@include('admin.orders.partials.fraud-modal')
 @endsection
