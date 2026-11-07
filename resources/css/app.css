@@ -820,3 +820,9 @@ a { text-underline-offset: 2px; }
 }
 .rm-catc-icon { font-size: clamp(2.75rem, 5vw, 4rem); color: var(--rm-ink-2); transition: transform 300ms ease-out, color 200ms ease; }
 .rm-catc-tile:hover .rm-catc-icon { color: var(--rm-accent); transform: scale(1.08); }
+
+/* ---------- Footer social links ---------- */
+.rm-social { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.rm-social a { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 .85rem; border: 1px solid var(--rm-line-strong); border-radius: 6px; color: var(--rm-ink); font-size: .84rem; font-weight: 600; text-decoration: none; transition: border-color 200ms ease, color 200ms ease; }
+.rm-social a:hover { border-color: #1877f2; color: #1877f2; }
+.rm-social i { font-size: 1.15rem; color: #1877f2; }

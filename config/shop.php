@@ -13,14 +13,15 @@ return [
     */
 
     'shipping' => [
-        'inside_dhaka' => ['label' => 'Inside Dhaka', 'cost' => 80],
-        'nearby_dhaka' => ['label' => 'Near Dhaka', 'cost' => 100],
+        'inside_dhaka' => ['label' => 'Inside Dhaka', 'cost' => 60],
+        // No district maps here any more (the shop charges inside or outside Dhaka only); kept so older orders keep their label.
+        'nearby_dhaka' => ['label' => 'Near Dhaka', 'cost' => 130],
         'outside_dhaka' => ['label' => 'Outside Dhaka', 'cost' => 130],
     ],
 
     'inside_dhaka_districts' => ['Dhaka'],
 
-    'nearby_dhaka_districts' => ['Gazipur', 'Narayanganj', 'Munshiganj', 'Manikganj', 'Narsingdi'],
+    'nearby_dhaka_districts' => [],
 
     /*
     |--------------------------------------------------------------------------

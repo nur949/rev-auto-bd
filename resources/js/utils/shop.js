@@ -4,15 +4,15 @@ import DOMPurify from 'dompurify';
  * Mirrors config/shop.php. The server recalculates totals when an order is placed.
  */
 export const shippingZones = {
-    inside_dhaka: { label: 'Inside Dhaka', cost: 80 },
-    nearby_dhaka: { label: 'Near Dhaka', cost: 100 },
+    inside_dhaka: { label: 'Inside Dhaka', cost: 60 },
     outside_dhaka: { label: 'Outside Dhaka', cost: 130 },
 };
 
 export const freeShippingOver = 5000;
 
 const insideDhakaDistricts = ['Dhaka'];
-const nearbyDhakaDistricts = ['Gazipur', 'Narayanganj', 'Munshiganj', 'Manikganj', 'Narsingdi'];
+// Mirrors config/shop.php: no district is charged the near-Dhaka rate any more.
+const nearbyDhakaDistricts = [];
 
 export const divisions = {
     Dhaka: ['Dhaka', 'Faridpur', 'Gazipur', 'Gopalganj', 'Kishoreganj', 'Madaripur', 'Manikganj', 'Munshiganj', 'Narayanganj', 'Narsingdi', 'Rajbari', 'Shariatpur', 'Tangail'],

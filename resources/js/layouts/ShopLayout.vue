@@ -83,11 +83,15 @@
                         <RouterLink to="/" class="rm-logo rm-logo-footer"><img src="/images/logo/rev-auto-bd.png" alt="Rev Auto BD" width="658" height="96" loading="lazy"></RouterLink>
                         <p class="mt-2 mb-0" style="max-width: 38ch">Car accessories, care products, lubricants and spare parts. We call to confirm every order, and you pay the rider when it arrives.</p>
                         <address>
-                            Dhaka, Bangladesh<br>
+                            220/2/A, Begum Rokeya Sarani, Metro Pillar 334, Agargaon, Taltola, Dhaka<br>
                             <a href="tel:+8801878740480">01878-740480</a>, 10am to 10pm<br>
                             <a href="https://wa.me/8801878740480" target="_blank" rel="noopener">WhatsApp 01878-740480</a><br>
-                            <a href="mailto:support@revautobd.test">support@revautobd.test</a>
+                            <a href="mailto:revautobd@gmail.com">revautobd@gmail.com</a>
                         </address>
+                        <div class="rm-social" aria-label="Rev Auto BD on Facebook">
+                            <a href="https://www.facebook.com/share/1Deau3QhPw/" target="_blank" rel="noopener"><i class="ti ti-brand-facebook" aria-hidden="true"></i>Facebook page 1</a>
+                            <a href="https://www.facebook.com/share/1F59oEyfMv/" target="_blank" rel="noopener"><i class="ti ti-brand-facebook" aria-hidden="true"></i>Facebook page 2</a>
+                        </div>
                     </div>
                     <div>
                         <h2>Shop</h2>

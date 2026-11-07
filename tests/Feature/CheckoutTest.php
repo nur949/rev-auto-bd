@@ -39,8 +39,8 @@ class CheckoutTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonPath('data.subtotal', 1600)
-            ->assertJsonPath('data.shipping_cost', 80)
-            ->assertJsonPath('data.total', 1680)
+            ->assertJsonPath('data.shipping_cost', 60)
+            ->assertJsonPath('data.total', 1660)
             ->assertJsonPath('data.status', 'pending');
 
         $this->assertSame(3, $product->fresh()->stock);
@@ -141,7 +141,7 @@ class CheckoutTest extends TestCase
             [['product_id' => $product->id, 'quantity' => 1]],
             ['district' => 'Gazipur'],
         ))->assertCreated()
-            ->assertJsonPath('data.shipping_cost', 100)
-            ->assertJsonPath('data.shipping_zone', 'nearby_dhaka');
+            ->assertJsonPath('data.shipping_cost', 130)
+            ->assertJsonPath('data.shipping_zone', 'outside_dhaka');
     }
 }
