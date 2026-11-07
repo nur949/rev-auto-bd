@@ -20,7 +20,13 @@
         </div>
 
         <div class="rm-card-body">
-            <RouterLink :to="`/product/${product.slug}`" class="rm-card-title" @click="rememberProduct(product)">{{ product.name }}</RouterLink>
+            <RouterLink :to="`/product/${product.slug}`" class="rm-card-title" :title="product.name" @click="rememberProduct(product)">{{ displayName(product.name) }}</RouterLink>
+            <div class="rm-card-meta">
+                <span v-if="product.brand?.name" class="rm-card-brand">{{ product.brand.name }}</span>
+                <span v-if="!product.in_stock" class="rm-stock is-out">Out of stock</span>
+                <span v-else-if="product.stock <= 5" class="rm-stock is-low">Only {{ product.stock }} left</span>
+                <span v-else class="rm-stock is-in">In stock</span>
+            </div>
             <StarRating v-if="product.reviews_count" :rating="product.rating" :count="product.reviews_count" />
 
             <div class="rm-price-row">
@@ -56,7 +62,7 @@ import { maxFor, useCartStore } from '@/stores/cart';
 import { useQuickViewStore } from '@/stores/quickView';
 import { useToastStore } from '@/stores/toast';
 import { useWishlistStore } from '@/stores/wishlist';
-import { money, onImageError, placeholder } from '@/utils/format';
+import { displayName, money, onImageError, placeholder } from '@/utils/format';
 import { rememberProduct } from '@/utils/preview';
 
 const props = defineProps({

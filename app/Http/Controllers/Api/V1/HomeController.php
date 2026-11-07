@@ -55,7 +55,7 @@ class HomeController extends Controller
 
         $sections = $railCategories->map(function (array $ids, int $categoryId) use ($categories, $promos) {
             $category = $categories->firstWhere('id', $categoryId);
-            $products = Product::active()->with('category')->whereIn('category_id', $ids)->latest('id')->limit(10)->get();
+            $products = Product::active()->with(['category', 'brand'])->whereIn('category_id', $ids)->latest('id')->limit(10)->get();
 
             // Fallback promo when the admin has not uploaded one: the biggest price drop, else the newest item.
             $highlight = Product::active()->whereIn('category_id', $ids)->whereNotNull('sale_price')
@@ -92,7 +92,7 @@ class HomeController extends Controller
             // Every active category shows on the home strip, including ones still being stocked.
             'categories' => CategoryResource::collection($categories->values()),
             'deals' => ProductResource::collection(
-                Product::active()->with('category')->whereNotNull('sale_price')
+                Product::active()->with(['category', 'brand'])->whereNotNull('sale_price')
                     ->orderByRaw('(regular_price - sale_price) * 1.0 / regular_price desc')
                     ->limit(8)->get()
             ),
