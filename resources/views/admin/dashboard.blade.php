@@ -162,7 +162,7 @@
                     <a href="{{ auth()->user()->canSection('products') ? route('admin.products.edit', $product) : '#' }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2">
                         @if($product->image)<img src="{{ asset($product->image) }}" alt="" class="table-img" loading="lazy">@endif
                         <span class="flex-fill text-truncate">{{ $product->name }}</span>
-                        <span class="badge {{ $product->stock === 0 ? 'bg-red-lt' : 'bg-yellow-lt' }}">{{ $product->stock }} left</span>
+                        <span class="badge text-nowrap flex-shrink-0 {{ $product->stock === 0 ? 'bg-red-lt' : 'bg-yellow-lt' }}">{{ $product->stock }} left</span>
                     </a>
                 @empty
                     <div class="list-group-item text-secondary">Every product has more than 5 in stock.</div>
